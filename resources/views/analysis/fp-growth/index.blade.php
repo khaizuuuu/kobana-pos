@@ -21,33 +21,33 @@
         <form method="POST" action="{{ route('analysis.fp-growth.store') }}">
             @csrf
             <div class="row g-3">
-                <div class="col-md-4">
+                <div class="col-12 col-md-4">
                     <label class="form-label fw-semibold small">Nama Analisis</label>
                     <input type="text" name="name" class="form-control @error('name') is-invalid @enderror"
                            placeholder="Mis: Analisis Oktober 2025"
                            value="{{ old('name') }}" required>
                     @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
-                <div class="col-md-2">
+                <div class="col-6 col-md-2">
                     <label class="form-label fw-semibold small">Dari Tanggal</label>
                     <input type="date" name="date_from" class="form-control @error('date_from') is-invalid @enderror"
                            value="{{ old('date_from', now()->subDays(29)->toDateString()) }}" required>
                     @error('date_from')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
-                <div class="col-md-2">
+                <div class="col-6 col-md-2">
                     <label class="form-label fw-semibold small">Sampai Tanggal</label>
                     <input type="date" name="date_to" class="form-control @error('date_to') is-invalid @enderror"
                            value="{{ old('date_to', now()->toDateString()) }}" required>
                     @error('date_to')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
-                <div class="col-md-2">
+                <div class="col-6 col-md-2">
                     <label class="form-label fw-semibold small">Min. Support (0–1)</label>
                     <input type="number" name="min_support" step="0.01" min="0.01" max="1"
                            class="form-control @error('min_support') is-invalid @enderror"
                            value="{{ old('min_support', 0.05) }}" required>
                     @error('min_support')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
-                <div class="col-md-2">
+                <div class="col-6 col-md-2">
                     <label class="form-label fw-semibold small">Min. Confidence (0–1)</label>
                     <input type="number" name="min_confidence" step="0.01" min="0.01" max="1"
                            class="form-control @error('min_confidence') is-invalid @enderror"

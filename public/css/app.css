@@ -187,3 +187,120 @@ body {
         display: none;
     }
 }
+
+/* ==============================================================
+   RESPONSIVE DESIGN & MOBILE OPTIMIZATIONS (iPhone, Android, PC)
+   ============================================================== */
+
+/* Mencegah auto-zoom pada Safari iOS / iPhone saat mengetik di input form */
+@media (max-width: 768px) {
+    input, select, textarea, .form-control, .form-select {
+        font-size: 16px !important;
+    }
+}
+
+/* Penyesuaian Ruang & Padding di Layar Mobile (< 768px) */
+@media (max-width: 767.98px) {
+    .main-container {
+        padding: 0.75rem 0.5rem;
+    }
+    .main-navbar {
+        padding: 0.5rem 0.75rem;
+    }
+    .card-header {
+        padding: 0.75rem 1rem;
+    }
+    .card-body {
+        padding: 0.85rem;
+    }
+    .card-footer {
+        padding: 0.85rem;
+    }
+    .stat-card {
+        padding: 0.75rem !important;
+    }
+    .stat-card .stat-icon {
+        font-size: 1.8rem;
+        right: 0.6rem;
+        top: 0.6rem;
+    }
+    .stat-card .fs-6 {
+        font-size: 0.85rem !important;
+    }
+    .stat-card .text-uppercase {
+        font-size: 0.65rem !important;
+    }
+}
+
+/* Penyesuaian untuk Layar Sangat Kecil (< 400px - iPhone SE, Android kecil) */
+@media (max-width: 400px) {
+    .main-container {
+        padding: 0.5rem 0.35rem;
+    }
+    .card {
+        border-radius: 8px;
+    }
+}
+
+/* Sentuhan Ramah Mobile (Touch-friendly Targets) */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    border-radius: 8px;
+    transition: all 0.15s ease-in-out;
+}
+.btn-sm {
+    min-height: 32px;
+}
+
+/* Responsivitas Tabel & Touch Scrolling Halus */
+.table-responsive {
+    -webkit-overflow-scrolling: touch;
+    border-radius: 8px;
+}
+.table-responsive::-webkit-scrollbar {
+    height: 6px;
+    width: 6px;
+}
+.table-responsive::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+.table-responsive::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+/* Responsivitas Grafik Chart.js */
+.chart-container, .chart-wrapper {
+    position: relative;
+    width: 100%;
+    min-height: 240px;
+    max-height: 380px;
+}
+@media (max-width: 576px) {
+    .chart-container, .chart-wrapper {
+        min-height: 200px;
+    }
+}
+
+/* Bilah Bawah Melayang untuk Kasir Mobile (Floating Checkout Bar) */
+#mobile-cart-bar {
+    backdrop-filter: blur(10px);
+    background-color: rgba(255, 255, 255, 0.96) !important;
+    border-top: 1px solid #dee2e6;
+    animation: slideUp 0.25s ease-out;
+}
+@keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+}
+
+/* Kamera HP Preview Responsif */
+#camera-video {
+    width: 100% !important;
+    max-height: 240px !important;
+    object-fit: cover;
+    border-radius: 8px;
+}

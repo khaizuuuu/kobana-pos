@@ -7,28 +7,28 @@
 
 {{-- ─── Info Analisis ────────────────────────────────────────────────── --}}
 <div class="row g-3 mb-4">
-    <div class="col-sm-6 col-lg-3">
-        <div class="card shadow-sm p-3 text-center">
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm p-3 text-center h-100">
             <div class="text-muted small fw-semibold text-uppercase">Periode</div>
-            <div class="fw-bold">{{ $analysis->date_from->format('d/m/Y') }} – {{ $analysis->date_to->format('d/m/Y') }}</div>
+            <div class="fw-bold" style="font-size: clamp(0.75rem, 2.5vw, 0.95rem);">{{ $analysis->date_from->format('d/m/Y') }} – {{ $analysis->date_to->format('d/m/Y') }}</div>
         </div>
     </div>
-    <div class="col-sm-6 col-lg-3">
-        <div class="card shadow-sm p-3 text-center">
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm p-3 text-center h-100">
             <div class="text-muted small fw-semibold text-uppercase">Min. Support</div>
-            <div class="fw-bold">{{ number_format($analysis->min_support * 100, 1) }}%</div>
+            <div class="fw-bold fs-5 text-primary">{{ number_format($analysis->min_support * 100, 1) }}%</div>
         </div>
     </div>
-    <div class="col-sm-6 col-lg-3">
-        <div class="card shadow-sm p-3 text-center">
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm p-3 text-center h-100">
             <div class="text-muted small fw-semibold text-uppercase">Min. Confidence</div>
-            <div class="fw-bold">{{ number_format($analysis->min_confidence * 100, 1) }}%</div>
+            <div class="fw-bold fs-5 text-success">{{ number_format($analysis->min_confidence * 100, 1) }}%</div>
         </div>
     </div>
-    <div class="col-sm-6 col-lg-3">
-        <div class="card shadow-sm p-3 text-center">
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm p-3 text-center h-100">
             <div class="text-muted small fw-semibold text-uppercase">Total Rules</div>
-            <div class="fw-bold">{{ $analysis->rules()->count() }}</div>
+            <div class="fw-bold fs-5 text-dark">{{ $analysis->rules()->count() }}</div>
         </div>
     </div>
 </div>
@@ -40,7 +40,9 @@
         <i class="bi bi-bar-chart-line-fill text-info me-2"></i>Top Rules (Lift Tertinggi)
     </div>
     <div class="card-body">
-        <canvas id="chartRules" height="80"></canvas>
+        <div class="chart-wrapper">
+            <canvas id="chartRules"></canvas>
+        </div>
     </div>
 </div>
 @endif

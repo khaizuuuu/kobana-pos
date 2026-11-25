@@ -40,11 +40,11 @@
         <!-- Daftar Menu -->
         <div class="col-lg-7">
             <div class="card shadow-sm h-100">
-                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <div class="card-header bg-white py-3 d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2">
                     <h6 class="m-0 fw-bold text-dark d-flex align-items-center gap-2">
                         <i class="bi bi-cup-hot-fill text-danger"></i> Pilih Menu Aktif
                     </h6>
-                    <div class="input-group input-group-sm" style="max-width: 240px;">
+                    <div class="input-group input-group-sm w-100" style="max-width: 250px;">
                         <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
                         <input type="text" id="menu-search" class="form-control" placeholder="Cari nama/kode menu...">
                     </div>
@@ -99,7 +99,7 @@
         </div>
 
         <!-- Keranjang Belanja -->
-        <div class="col-lg-5">
+        <div class="col-lg-5" id="cart-section">
             <div class="card shadow-sm h-100">
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
                     <h6 class="m-0 fw-bold text-dark d-flex align-items-center gap-2">
@@ -252,6 +252,17 @@
         </div>
     </div>
 </form>
+
+<!-- Bilah Bawah Melayang untuk Kasir Mobile (Floating Cart Bar) -->
+<div id="mobile-cart-bar" class="d-lg-none fixed-bottom shadow-lg p-2 px-3 justify-content-between align-items-center" style="z-index: 1040; display: none;">
+    <div>
+        <div class="small text-muted"><span id="mobile-cart-count">0</span> Item Dipilih</div>
+        <div class="fw-bold fs-6 text-success" id="mobile-cart-total">Rp 0</div>
+    </div>
+    <a href="#cart-section" class="btn btn-sm btn-primary px-3 py-2 fw-semibold" id="btn-scroll-cart">
+        <i class="bi bi-cart-check me-1"></i> Ke Pembayaran
+    </a>
+</div>
 @endsection
 
 @push('scripts')
@@ -321,7 +332,12 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     function renderCart() {
+        const mobileBar = document.getElementById('mobile-cart-bar');
+        const mobileCount = document.getElementById('mobile-cart-count');
+        const mobileTotal = document.getElementById('mobile-cart-total');
+
         if (cart.length === 0) {
+            if (mobileBar) mobileBar.style.display = 'none';
             cartBody.innerHTML = `
                 <tr id="empty-cart-row">
                     <td colspan="4" class="text-center py-5 text-muted">
@@ -373,10 +389,26 @@ document.addEventListener('DOMContentLoaded', function () {
         cartBody.innerHTML = html;
         totalItemsEl.textContent = totalQty;
         totalAmountEl.textContent = formatRupiah(totalSum);
+        if (mobileBar && mobileCount && mobileTotal) {
+            mobileBar.style.display = 'flex';
+            mobileCount.textContent = totalQty;
+            mobileTotal.textContent = formatRupiah(totalSum);
+        }
         submitBtn.disabled = false;
         clearBtn.style.display = 'inline-block';
         cartInput.value = JSON.stringify(cart);
         updateChange();
+    }
+
+    const scrollCartBtn = document.getElementById('btn-scroll-cart');
+    if (scrollCartBtn) {
+        scrollCartBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.getElementById('cart-section');
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
     }
 
     // Add item to cart

@@ -18,14 +18,17 @@
 
     <!-- Filter Bar -->
     <div class="card-body border-bottom bg-light py-3">
-        <form method="GET" action="{{ route('transactions.index') }}" class="row g-2 align-items-center">
-            <div class="col-md-2">
-                <input type="date" name="date_from" class="form-control form-control-sm" value="{{ request('date_from') }}" placeholder="Dari Tanggal">
+        <form method="GET" action="{{ route('transactions.index') }}" class="row g-2 align-items-end">
+            <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+                <label class="form-label small fw-semibold mb-1">Dari Tanggal</label>
+                <input type="date" name="date_from" class="form-control form-control-sm" value="{{ request('date_from') }}">
             </div>
-            <div class="col-md-2">
-                <input type="date" name="date_to" class="form-control form-control-sm" value="{{ request('date_to') }}" placeholder="Sampai Tanggal">
+            <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+                <label class="form-label small fw-semibold mb-1">Sampai Tanggal</label>
+                <input type="date" name="date_to" class="form-control form-control-sm" value="{{ request('date_to') }}">
             </div>
-            <div class="col-md-2">
+            <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+                <label class="form-label small fw-semibold mb-1">Cabang</label>
                 <select name="branch_id" class="form-select form-select-sm">
                     <option value="">Semua Cabang</option>
                     @foreach($branches as $b)
@@ -35,17 +38,19 @@
                     @endforeach
                 </select>
             </div>
-            <div class="col-md-2">
+            <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+                <label class="form-label small fw-semibold mb-1">Metode Bayar</label>
                 <select name="payment_method" class="form-select form-select-sm">
                     <option value="">Semua Pembayaran</option>
                     <option value="cash" {{ request('payment_method') === 'cash' ? 'selected' : '' }}>Cash (Tunai)</option>
                     <option value="qris" {{ request('payment_method') === 'qris' ? 'selected' : '' }}>QRIS</option>
                 </select>
             </div>
-            <div class="col-md-2">
+            <div class="col-12 col-sm-6 col-md-4 col-lg-2">
+                <label class="form-label small fw-semibold mb-1">Cari Kode</label>
                 <input type="text" name="code" class="form-control form-control-sm" value="{{ request('code') }}" placeholder="Kode TRX...">
             </div>
-            <div class="col-md-2 d-flex gap-2">
+            <div class="col-12 col-sm-6 col-md-4 col-lg-2 d-flex gap-2">
                 <button type="submit" class="btn btn-secondary btn-sm flex-fill">
                     <i class="bi bi-funnel me-1"></i> Filter
                 </button>

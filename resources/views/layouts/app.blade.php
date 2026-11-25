@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') — Kobana Fried Chicken</title>
 
@@ -146,18 +146,18 @@
         <div id="page-content-wrapper">
             <!-- Top Navbar -->
             <nav class="navbar main-navbar d-flex justify-content-between align-items-center">
-                <div class="d-flex align-items-center gap-3">
-                    <button class="btn btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasSidebar">
+                <div class="d-flex align-items-center gap-2 gap-sm-3 min-w-0">
+                    <button class="btn btn-outline-secondary btn-sm d-lg-none px-2 py-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasSidebar" aria-label="Toggle navigation">
                         <i class="bi bi-list fs-5"></i>
                     </button>
-                    <h5 class="m-0 fw-bold text-dark">@yield('page-title', 'Kobana Fried Chicken')</h5>
+                    <h5 class="m-0 fw-bold text-dark text-truncate" style="font-size: clamp(0.95rem, 3.2vw, 1.25rem);">@yield('page-title', 'Kobana Fried Chicken')</h5>
                 </div>
 
-                <div class="d-flex align-items-center gap-3">
+                <div class="d-flex align-items-center gap-2 gap-sm-3 flex-shrink-0">
                     @auth
                         <div class="dropdown">
-                            <button class="btn btn-light dropdown-toggle d-flex align-items-center gap-2 border" type="button" data-bs-toggle="dropdown">
-                                <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center fw-bold" style="width: 32px; height: 32px; font-size: 0.85rem;">
+                            <button class="btn btn-light dropdown-toggle d-flex align-items-center gap-2 border px-2 py-1" type="button" data-bs-toggle="dropdown">
+                                <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center fw-bold flex-shrink-0" style="width: 32px; height: 32px; font-size: 0.85rem;">
                                     {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                                 </div>
                                 <div class="text-start d-none d-sm-block">
