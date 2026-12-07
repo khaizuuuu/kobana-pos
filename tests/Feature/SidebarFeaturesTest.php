@@ -106,9 +106,13 @@ class SidebarFeaturesTest extends TestCase
         $this->get(route('categories.create'))->assertOk()->assertSee('Formulir Kategori Baru');
         $this->get(route('categories.edit', $this->category))->assertOk()->assertSee('Edit Kategori');
 
-        // 6. Analisis FP-Growth
-        $this->get(route('analysis.fp-growth'))->assertOk()->assertSee('Analisis Uji Sidebar');
-        $this->get(route('analysis.fp-growth.show', $this->analysis))->assertOk()->assertSee('Hasil Analisis');
+        // 6. Manajemen Cabang
+        $this->get(route('branches.index'))->assertOk()->assertSee('Daftar Cabang Kobana');
+        $this->get(route('branches.create'))->assertOk()->assertSee('Formulir Cabang Baru');
+        $this->get(route('branches.edit', $this->branch))->assertOk()->assertSee('Edit Cabang');
+
+        // FP-Growth dimatikan dari navigasi & route
+        $this->get('/analysis/fp-growth')->assertNotFound();
 
         // 7. Laporan Penjualan
         $this->get(route('reports.index'))->assertOk()->assertSee('Laporan Penjualan');
@@ -138,7 +142,7 @@ class SidebarFeaturesTest extends TestCase
         $this->get(route('transactions.edit', $this->transaction))->assertForbidden();
         $this->get(route('menus.create'))->assertForbidden();
         $this->get(route('categories.create'))->assertForbidden();
-        $this->get(route('analysis.fp-growth'))->assertForbidden();
+        $this->get(route('branches.index'))->assertForbidden();
         $this->get(route('reports.index'))->assertForbidden();
         $this->get(route('imports.index'))->assertForbidden();
         $this->get(route('users.index'))->assertForbidden();
@@ -154,8 +158,9 @@ class SidebarFeaturesTest extends TestCase
         $this->get(route('transactions.show', $this->transaction))->assertOk();
         $this->get(route('menus.index'))->assertOk();
         $this->get(route('categories.index'))->assertOk();
-        $this->get(route('analysis.fp-growth'))->assertOk();
-        $this->get(route('analysis.fp-growth.show', $this->analysis))->assertOk();
+        $this->get(route('branches.index'))->assertOk();
+        $this->get(route('branches.create'))->assertOk();
+        $this->get(route('branches.edit', $this->branch))->assertOk();
         $this->get(route('reports.index'))->assertOk();
 
         // Forbidden

@@ -60,6 +60,7 @@
                     <option value="">Semua Pembayaran</option>
                     <option value="cash" {{ request('payment_method') === 'cash' ? 'selected' : '' }}>Cash (Tunai)</option>
                     <option value="qris" {{ request('payment_method') === 'qris' ? 'selected' : '' }}>QRIS</option>
+                    <option value="transfer" {{ request('payment_method') === 'transfer' ? 'selected' : '' }}>Transfer Bank</option>
                 </select>
             </div>
             <div class="col-12 col-sm-6 col-md-4 col-lg-2">

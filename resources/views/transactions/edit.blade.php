@@ -145,18 +145,25 @@
                             <i class="bi bi-credit-card-2-front text-primary me-1"></i>Metode Pembayaran
                         </label>
                         <div class="row g-2 mb-3">
-                            <div class="col-6">
+                            <div class="col-4">
                                 <input type="radio" class="btn-check" name="payment_method" id="pay-cash" value="cash" {{ old('payment_method', $transaction->payment_method ?? 'cash') === 'cash' ? 'checked' : '' }} autocomplete="off">
                                 <label class="btn btn-outline-success btn-sm w-100 py-2 text-center" for="pay-cash">
                                     <i class="bi bi-cash-stack d-block fs-5 mb-1"></i>
-                                    <span class="small fw-semibold">Cash (Tunai)</span>
+                                    <span class="small fw-semibold">Cash</span>
                                 </label>
                             </div>
-                            <div class="col-6">
+                            <div class="col-4">
                                 <input type="radio" class="btn-check" name="payment_method" id="pay-qris" value="qris" {{ old('payment_method', $transaction->payment_method) === 'qris' ? 'checked' : '' }} autocomplete="off">
                                 <label class="btn btn-outline-primary btn-sm w-100 py-2 text-center" for="pay-qris">
                                     <i class="bi bi-qr-code-scan d-block fs-5 mb-1"></i>
                                     <span class="small fw-semibold">QRIS</span>
+                                </label>
+                            </div>
+                            <div class="col-4">
+                                <input type="radio" class="btn-check" name="payment_method" id="pay-transfer" value="transfer" {{ old('payment_method', $transaction->payment_method) === 'transfer' ? 'checked' : '' }} autocomplete="off">
+                                <label class="btn btn-outline-info btn-sm w-100 py-2 text-center" for="pay-transfer">
+                                    <i class="bi bi-bank d-block fs-5 mb-1"></i>
+                                    <span class="small fw-semibold">Transfer</span>
                                 </label>
                             </div>
                         </div>
@@ -177,14 +184,18 @@
                             </div>
                         </div>
 
-                        <!-- Opsi QRIS -->
-                        <div id="qris-panel" style="{{ old('payment_method', $transaction->payment_method) === 'qris' ? '' : 'display: none;' }}">
-                            <div class="alert alert-primary py-2 px-3 small mb-2">
-                                <i class="bi bi-qr-code me-1"></i>
-                                <strong>Scan QRIS Kobana</strong><br>
-                                Tunjukkan QR Code fisik/layar ke pelanggan dan pastikan notifikasi pembayaran telah berhasil.
+                        <!-- Opsi QRIS / Transfer Bank -->
+                        <div id="qris-panel" style="{{ in_array(old('payment_method', $transaction->payment_method), ['qris', 'transfer']) ? '' : 'display: none;' }}">
+                            <div id="noncash-info-alert" class="alert {{ old('payment_method', $transaction->payment_method) === 'transfer' ? 'alert-info' : 'alert-primary' }} py-2 px-3 small mb-2">
+                                @if(old('payment_method', $transaction->payment_method) === 'transfer')
+                                    <i class="bi bi-bank me-1"></i><strong>Transfer Bank Kobana</strong><br>
+                                    Pastikan dana transfer sudah masuk ke rekening sebelum menyimpan transaksi.
+                                @else
+                                    <i class="bi bi-qr-code me-1"></i><strong>Scan QRIS Kobana</strong><br>
+                                    Tunjukkan QR Code fisik/layar ke pelanggan dan pastikan notifikasi pembayaran telah berhasil.
+                                @endif
                             </div>
-                            <input type="text" name="payment_note" id="qris_ref" class="form-control form-control-sm mb-2" value="{{ old('payment_note', $transaction->payment_method === 'qris' ? $transaction->payment_note : '') }}" placeholder="No. Referensi / RRN QRIS (opsional)">
+                            <input type="text" name="payment_note" id="qris_ref" class="form-control form-control-sm mb-2" value="{{ old('payment_note', in_array($transaction->payment_method, ['qris', 'transfer']) ? $transaction->payment_note : '') }}" placeholder="No. Referensi / Nama Pengirim / RRN (opsional)">
 
                             <!-- Bukti Foto QRIS (Kamera / File) -->
                             <div class="border rounded-2 p-2 bg-light">
@@ -300,12 +311,21 @@ document.addEventListener('DOMContentLoaded', function () {
 
     document.querySelectorAll('input[name="payment_method"]').forEach(radio => {
         radio.addEventListener('change', function () {
+            const infoAlert = document.getElementById('noncash-info-alert');
             if (this.value === 'cash') {
                 cashPanel.style.display = 'block';
                 qrisPanel.style.display = 'none';
             } else {
                 cashPanel.style.display = 'none';
                 qrisPanel.style.display = 'block';
+                if (infoAlert) {
+                    infoAlert.className = this.value === 'transfer'
+                        ? 'alert alert-info py-2 px-3 small mb-2'
+                        : 'alert alert-primary py-2 px-3 small mb-2';
+                    infoAlert.innerHTML = this.value === 'transfer'
+                        ? '<i class="bi bi-bank me-1"></i><strong>Transfer Bank Kobana</strong><br>Pastikan dana transfer sudah masuk ke rekening sebelum menyimpan transaksi.'
+                        : '<i class="bi bi-qr-code me-1"></i><strong>Scan QRIS Kobana</strong><br>Tunjukkan QR Code fisik/layar ke pelanggan dan pastikan notifikasi pembayaran telah berhasil.';
+                }
             }
             updateChange();
         });
@@ -592,7 +612,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     document.querySelectorAll('input[name="payment_method"]').forEach(radio => {
         radio.addEventListener('change', function () {
-            if (this.value !== 'qris') {
+            if (this.value === 'cash') {
                 stopCameraStream();
             }
         });
@@ -605,7 +625,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const totalItems = totalItemsEl.textContent;
         const payMethod = document.querySelector('input[name="payment_method"]:checked')?.value || 'cash';
 
-        let methodLabel = payMethod === 'qris' ? 'QRIS' : 'Cash (Tunai)';
+        const methodLabel = payMethod === 'qris' ? 'QRIS' : (payMethod === 'transfer' ? 'Transfer Bank' : 'Cash (Tunai)');
 
         if (payMethod === 'cash') {
             const paid = parseInt(cashInput.value) || 0;

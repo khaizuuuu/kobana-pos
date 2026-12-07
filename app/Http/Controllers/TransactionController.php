@@ -47,7 +47,7 @@ class TransactionController extends Controller
         $validated = $request->validate([
             'cart' => ['required', 'json'],
             'branch_id' => ['nullable', 'exists:branches,id'],
-            'payment_method' => ['required', 'string', 'in:cash,qris'],
+            'payment_method' => ['required', 'string', 'in:cash,qris,transfer'],
             'cash_amount' => ['nullable', 'numeric', 'min:0'],
             'payment_note' => ['nullable', 'string', 'max:255'],
             'payment_proof_file' => ['nullable', 'image', 'max:5120'],
@@ -250,7 +250,7 @@ class TransactionController extends Controller
         $validated = $request->validate([
             'cart' => ['required', 'json'],
             'branch_id' => ['nullable', 'exists:branches,id'],
-            'payment_method' => ['required', 'string', 'in:cash,qris'],
+            'payment_method' => ['required', 'string', 'in:cash,qris,transfer'],
             'cash_amount' => ['nullable', 'numeric', 'min:0'],
             'payment_note' => ['nullable', 'string', 'max:255'],
             'payment_proof_file' => ['nullable', 'image', 'max:5120'],

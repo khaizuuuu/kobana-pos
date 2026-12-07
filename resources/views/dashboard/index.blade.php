@@ -207,7 +207,7 @@
         </h6>
         <p class="text-muted small mb-0">Total penerimaan omzet dan frekuensi transaksi berdasarkan metode pembayaran pada periode yang dipilih.</p>
     </div>
-    <div class="col-md-6">
+    <div class="col-md-4">
         <div class="card shadow-sm h-100 p-3 border-top border-success border-4">
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="badge bg-success bg-opacity-10 text-success fw-bold px-2 py-1">
@@ -221,7 +221,7 @@
             </div>
         </div>
     </div>
-    <div class="col-md-6">
+    <div class="col-md-4">
         <div class="card shadow-sm h-100 p-3 border-top border-primary border-4">
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="badge bg-primary bg-opacity-10 text-primary fw-bold px-2 py-1">
@@ -232,6 +232,20 @@
             <div class="fw-bold fs-5 text-dark">@rupiah($stats['omzet_qris'])</div>
             <div class="small text-muted mt-1">
                 {{ $stats['total_omzet'] > 0 ? round(($stats['omzet_qris'] / $stats['total_omzet']) * 100, 1) : 0 }}% dari total omzet
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100 p-3 border-top border-info border-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-info bg-opacity-10 text-dark fw-bold px-2 py-1">
+                    <i class="bi bi-bank me-1"></i> Transfer Bank
+                </span>
+                <span class="text-muted small">{{ number_format($stats['count_transfer'], 0, ',', '.') }} transaksi</span>
+            </div>
+            <div class="fw-bold fs-5 text-dark">@rupiah($stats['omzet_transfer'])</div>
+            <div class="small text-muted mt-1">
+                {{ $stats['total_omzet'] > 0 ? round(($stats['omzet_transfer'] / $stats['total_omzet']) * 100, 1) : 0 }}% dari total omzet
             </div>
         </div>
     </div>
@@ -404,8 +418,8 @@
             <i class="bi bi-receipt me-1"></i> Riwayat Transaksi
         </a>
         @if(in_array(auth()->user()->role, ['admin', 'owner']))
-            <a href="{{ route('analysis.fp-growth') }}" class="btn btn-outline-info btn-sm">
-                <i class="bi bi-diagram-3 me-1"></i> Analisis FP-Growth
+            <a href="{{ route('branches.index') }}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-shop me-1"></i> Manajemen Cabang
             </a>
             <a href="{{ route('reports.index') }}" class="btn btn-outline-success btn-sm">
                 <i class="bi bi-file-earmark-bar-graph me-1"></i> Laporan

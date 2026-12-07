@@ -58,13 +58,15 @@
                     <i class="bi bi-tags-fill"></i>
                     <span>Master Kategori</span>
                 </a>
-
-                <div class="sidebar-heading">Analisis & Laporan</div>
                 @if(in_array(auth()->user()?->role, ['admin', 'owner']))
-                <a href="{{ route('analysis.fp-growth') }}" class="nav-link {{ request()->routeIs('analysis.*') ? 'active' : '' }}">
-                    <i class="bi bi-diagram-3-fill"></i>
-                    <span>Analisis FP-Growth</span>
+                <a href="{{ route('branches.index') }}" class="nav-link {{ request()->routeIs('branches.*') ? 'active' : '' }}">
+                    <i class="bi bi-shop"></i>
+                    <span>Manajemen Cabang</span>
                 </a>
+                @endif
+
+                @if(in_array(auth()->user()?->role, ['admin', 'owner']))
+                <div class="sidebar-heading">Laporan & Data</div>
                 <a href="{{ route('reports.index') }}" class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}">
                     <i class="bi bi-file-earmark-bar-graph-fill"></i>
                     <span>Laporan Penjualan</span>
@@ -119,12 +121,14 @@
                 <a href="{{ route('categories.index') }}" class="nav-link {{ request()->routeIs('categories.*') ? 'active' : '' }}">
                     <i class="bi bi-tags-fill"></i> Master Kategori
                 </a>
-
-                <div class="sidebar-heading">Analisis & Laporan</div>
                 @if(in_array(auth()->user()?->role, ['admin', 'owner']))
-                <a href="{{ route('analysis.fp-growth') }}" class="nav-link {{ request()->routeIs('analysis.*') ? 'active' : '' }}">
-                    <i class="bi bi-diagram-3-fill"></i> Analisis FP-Growth
+                <a href="{{ route('branches.index') }}" class="nav-link {{ request()->routeIs('branches.*') ? 'active' : '' }}">
+                    <i class="bi bi-shop"></i> Manajemen Cabang
                 </a>
+                @endif
+
+                @if(in_array(auth()->user()?->role, ['admin', 'owner']))
+                <div class="sidebar-heading">Laporan & Data</div>
                 <a href="{{ route('reports.index') }}" class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}">
                     <i class="bi bi-file-earmark-bar-graph-fill"></i> Laporan Penjualan
                 </a>
@@ -196,7 +200,7 @@
 
             <!-- Footer -->
             <footer class="bg-white border-top py-3 px-4 text-center text-muted" style="font-size: 0.85rem;">
-                &copy; {{ date('Y') }} Kobana Fried Chicken — Sistem Manajemen Data & Market Basket Analysis (FP-Growth)
+                &copy; {{ date('Y') }} Kobana Fried Chicken — Sistem Informasi Penjualan POS
             </footer>
         </div>
     </div>

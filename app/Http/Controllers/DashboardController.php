@@ -90,8 +90,10 @@ class DashboardController extends Controller
             'total_category' => Category::count(),
             'omzet_cash' => (int) ($paymentBreakdown['cash']->omzet ?? 0),
             'omzet_qris' => (int) ($paymentBreakdown['qris']->omzet ?? 0),
+            'omzet_transfer' => (int) ($paymentBreakdown['transfer']->omzet ?? 0),
             'count_cash' => (int) ($paymentBreakdown['cash']->total ?? 0),
             'count_qris' => (int) ($paymentBreakdown['qris']->total ?? 0),
+            'count_transfer' => (int) ($paymentBreakdown['transfer']->total ?? 0),
             'total_expense' => (int) $cashExpensePeriod,
             'total_savings' => (int) $cashSavingsPeriod,
         ];
@@ -126,10 +128,10 @@ class DashboardController extends Controller
             ->orderBy('jam')
             ->get()
             ->map(fn ($r) => [
-            'jam' => (int) $r->jam,
-            'omzet' => (int) $r->omzet,
-            'jumlah' => (int) $r->jumlah,
-        ]);
+                'jam' => (int) $r->jam,
+                'omzet' => (int) $r->omzet,
+                'jumlah' => (int) $r->jumlah,
+            ]);
 
         // ── Omzet per Hari dalam Seminggu ─────────────────────────────────
         $dayNames = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];

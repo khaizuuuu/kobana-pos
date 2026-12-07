@@ -239,7 +239,7 @@ class BranchAndPaymentTest extends TestCase
         $response->assertOk();
         $response->assertSee('Cash (Tunai)');
         $response->assertSee('QRIS');
-        $response->assertDontSee('Transfer Bank');
+        $response->assertSee('Transfer Bank');
         $response->assertSee('Kobana Pusat');
     }
 
@@ -394,5 +394,46 @@ class BranchAndPaymentTest extends TestCase
         $this->assertDatabaseCount('transaction_items', 0);
         Storage::disk('public')->assertMissing($storedPath);
         $this->assertSame(0, $this->menu->transactionItems()->count());
+    }
+
+    public function test_cashier_can_pay_with_transfer_and_owner_and_admin_can_manage_branches(): void
+    {
+        $cart = [['menu_id' => $this->menu->id, 'qty' => 2, 'discount' => 0]];
+
+        $this->actingAs($this->kasirCabang1)->post(route('transactions.store'), [
+            'cart' => json_encode($cart),
+            'payment_method' => 'transfer',
+            'payment_note' => 'BCA a/n Budi',
+        ])->assertRedirect();
+
+        $trx = Transaction::latest('id')->first();
+        $this->assertSame('transfer', $trx->payment_method);
+        $this->actingAs($this->kasirCabang1)->get(route('transactions.show', $trx))
+            ->assertOk()
+            ->assertSee('Transfer Bank');
+
+        // Owner can create and edit branch
+        $owner = User::factory()->create(['role' => 'owner', 'is_active' => true]);
+        $this->actingAs($owner)->post(route('branches.store'), [
+            'code' => 'kbn04',
+            'name' => 'Kobana Blimbing',
+            'address' => 'Jl. Ahmad Yani',
+            'phone' => '081234567899',
+            'is_active' => '1',
+        ])->assertRedirect(route('branches.index'));
+
+        $branch = Branch::where('code', 'KBN04')->firstOrFail();
+
+        $this->actingAs($this->admin)->put(route('branches.update', $branch), [
+            'code' => 'KBN04',
+            'name' => 'Kobana Blimbing Baru',
+            'address' => 'Jl. Ahmad Yani No. 2',
+            'phone' => '081234567899',
+            'is_active' => '1',
+        ])->assertRedirect(route('branches.index'));
+
+        $this->assertDatabaseHas('branches', ['id' => $branch->id, 'name' => 'Kobana Blimbing Baru']);
+        $this->actingAs($this->kasirCabang1)->get(route('branches.index'))->assertForbidden();
+        $this->actingAs($this->kasirCabang1)->post(route('branches.store'), [])->assertForbidden();
     }
 }

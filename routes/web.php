@@ -1,9 +1,9 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BranchController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\FpGrowthController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\OperationalCashController;
@@ -90,16 +90,15 @@ Route::middleware(['auth', 'role'])->group(function () {
         ->middleware('role:admin')
         ->name('operational-cash.destroy-all');
 
-    // Analysis: FP-Growth (admin & owner)
+    // Branch Management & Reports (admin & owner)
     Route::middleware('role:admin,owner')->group(function () {
-        Route::get('/analysis/fp-growth', [FpGrowthController::class, 'index'])->name('analysis.fp-growth');
-        Route::post('/analysis/fp-growth', [FpGrowthController::class, 'store'])->name('analysis.fp-growth.store');
-        Route::get('/analysis/fp-growth/{analysis}', [FpGrowthController::class, 'show'])->name('analysis.fp-growth.show');
-        Route::delete('/analysis/fp-growth/{analysis}', [FpGrowthController::class, 'destroy'])->name('analysis.fp-growth.destroy');
-    });
+        Route::get('/branches', [BranchController::class, 'index'])->name('branches.index');
+        Route::get('/branches/create', [BranchController::class, 'create'])->name('branches.create');
+        Route::post('/branches', [BranchController::class, 'store'])->name('branches.store');
+        Route::get('/branches/{branch}/edit', [BranchController::class, 'edit'])->name('branches.edit');
+        Route::put('/branches/{branch}', [BranchController::class, 'update'])->name('branches.update');
+        Route::patch('/branches/{branch}/toggle-status', [BranchController::class, 'toggleStatus'])->name('branches.toggle-status');
 
-    // Reports (admin & owner)
-    Route::middleware('role:admin,owner')->group(function () {
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/export-excel', [ReportController::class, 'exportExcel'])->name('reports.export-excel');
         Route::get('/reports/export-pdf', [ReportController::class, 'exportPdf'])->name('reports.export-pdf');

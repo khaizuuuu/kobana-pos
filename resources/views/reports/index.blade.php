@@ -35,6 +35,7 @@
                 <option value="">Semua Metode</option>
                 <option value="cash" {{ $paymentMethod === 'cash' ? 'selected' : '' }}>Cash (Tunai)</option>
                 <option value="qris" {{ $paymentMethod === 'qris' ? 'selected' : '' }}>QRIS</option>
+                <option value="transfer" {{ $paymentMethod === 'transfer' ? 'selected' : '' }}>Transfer Bank</option>
             </select>
         </div>
         <div class="col-md-2 col-sm-6">
