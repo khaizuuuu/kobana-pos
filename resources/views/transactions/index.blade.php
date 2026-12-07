@@ -9,11 +9,27 @@
         <h6 class="m-0 fw-bold text-dark d-flex align-items-center gap-2">
             <i class="bi bi-receipt text-danger"></i> Daftar Transaksi Penjualan
         </h6>
-        @if(in_array(auth()->user()?->role, ['admin', 'kasir']))
-            <a href="{{ route('transactions.create') }}" class="btn btn-primary btn-sm">
-                <i class="bi bi-cart-plus-fill me-1"></i> Buka Kasir / Input Baru
-            </a>
-        @endif
+        <div class="d-flex flex-wrap gap-2">
+            @if(auth()->user()?->role === 'admin' && $transactions->total() > 0)
+                <form action="{{ route('transactions.destroy-all') }}" method="POST" class="d-inline" id="del-all-trx">
+                    @csrf
+                    @method('DELETE')
+                    <button type="button" class="btn btn-outline-danger btn-sm"
+                            data-confirm
+                            data-confirm-title="Hapus Semua Riwayat Transaksi?"
+                            data-confirm-message="Semua riwayat transaksi dan total terjual di Master Menu akan direset menjadi 0. Data tidak dapat dikembalikan!"
+                            data-confirm-btn="Ya, Hapus Semua"
+                            data-confirm-form="del-all-trx">
+                        <i class="bi bi-trash3-fill me-1"></i> Hapus Semua
+                    </button>
+                </form>
+            @endif
+            @if(in_array(auth()->user()?->role, ['admin', 'kasir']))
+                <a href="{{ route('transactions.create') }}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-cart-plus-fill me-1"></i> Buka Kasir / Input Baru
+                </a>
+            @endif
+        </div>
     </div>
 
     <!-- Filter Bar -->

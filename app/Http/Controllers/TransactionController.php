@@ -340,6 +340,28 @@ class TransactionController extends Controller
     }
 
     /**
+     * Delete all transaction history and reset menu sold counts (admin only).
+     */
+    public function destroyAll(): RedirectResponse
+    {
+        Gate::authorize('admin');
+
+        $proofs = Transaction::whereNotNull('payment_proof')->pluck('payment_proof')->all();
+        if (!empty($proofs)) {
+            Storage::disk('public')->delete($proofs);
+        }
+
+        DB::transaction(function () {
+            TransactionItem::query()->delete();
+            Transaction::query()->delete();
+            DB::table('transaction_sequences')->delete();
+        });
+
+        return redirect()->route('transactions.index')
+            ->with('success', 'Semua riwayat transaksi dan total terjual di Master Menu berhasil dihapus.');
+    }
+
+    /**
      * Handle payment proof upload from file or base64 webcam/camera capture.
      */
     protected function handlePaymentProof(Request $request, ?string $currentProof = null): ?string

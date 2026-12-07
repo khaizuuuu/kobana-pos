@@ -67,6 +67,7 @@ Route::middleware('auth')->group(function () {
     // Transaction detail and admin actions
     Route::get('/transactions/{transaction}', [App\Http\Controllers\TransactionController::class, 'show'])->name('transactions.show');
     Route::middleware('role:admin')->group(function () {
+        Route::delete('/transactions', [App\Http\Controllers\TransactionController::class, 'destroyAll'])->name('transactions.destroy-all');
         Route::get('/transactions/{transaction}/edit', [App\Http\Controllers\TransactionController::class, 'edit'])->name('transactions.edit');
         Route::put('/transactions/{transaction}', [App\Http\Controllers\TransactionController::class, 'update'])->name('transactions.update');
         Route::delete('/transactions/{transaction}', [App\Http\Controllers\TransactionController::class, 'destroy'])->name('transactions.destroy');

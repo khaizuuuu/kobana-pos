@@ -353,4 +353,39 @@ class BranchAndPaymentTest extends TestCase
         $this->assertNull($transaction->payment_proof);
         Storage::disk('public')->assertMissing($storedPath);
     }
+
+    public function test_admin_can_delete_all_transactions_and_reset_menu_sold_count(): void
+    {
+        Storage::fake('public');
+        $storedPath = UploadedFile::fake()->image('bukti.jpg')->store('payment_proofs', 'public');
+
+        $transaction = Transaction::create([
+            'transaction_code' => 'TRX-BULK-01',
+            'transaction_date' => now()->toDateString(),
+            'transaction_time' => '12:00:00',
+            'total_items' => 2,
+            'total_amount' => 36000,
+            'payment_method' => 'qris',
+            'payment_proof' => $storedPath,
+            'branch_id' => $this->branch1->id,
+            'created_by' => $this->admin->id,
+        ]);
+
+        $transaction->items()->create([
+            'menu_id' => $this->menu->id,
+            'qty' => 2,
+            'price' => 18000,
+            'discount' => 0,
+            'subtotal' => 36000,
+        ]);
+
+        $this->actingAs($this->kasirCabang1)->delete(route('transactions.destroy-all'))->assertForbidden();
+
+        $this->actingAs($this->admin)->delete(route('transactions.destroy-all'))->assertRedirect(route('transactions.index'));
+
+        $this->assertDatabaseCount('transactions', 0);
+        $this->assertDatabaseCount('transaction_items', 0);
+        Storage::disk('public')->assertMissing($storedPath);
+        $this->assertSame(0, $this->menu->transactionItems()->count());
+    }
 }
