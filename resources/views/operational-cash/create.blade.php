@@ -17,37 +17,6 @@
             </div>
 
             <div class="card-body p-4">
-                {{-- Quick Chips untuk mempercepat input kasir --}}
-                <div class="mb-4 p-3 bg-light rounded-3 border">
-                    <div class="small fw-bold text-dark mb-2">
-                        <i class="bi bi-lightning-charge-fill text-warning me-1"></i> Pilihan Cepat Keperluan Harian Warung:
-                    </div>
-                    <div class="d-flex flex-wrap gap-2">
-                        <button type="button" class="btn btn-sm btn-outline-dark bg-white quick-chip" data-type="pengeluaran" data-category="Bahan Baku" data-name="Beras (Karung/Kg)">
-                            🍚 Beras
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-dark bg-white quick-chip" data-type="pengeluaran" data-category="Gas & Energi" data-name="Gas LPG 3kg">
-                            🔥 Gas LPG 3kg
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-dark bg-white quick-chip" data-type="pengeluaran" data-category="Kemasan & Plastik" data-name="Kantong Kresek (Plastik)">
-                            🛍️ Kantong Kresek
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-dark bg-white quick-chip" data-type="pengeluaran" data-category="Bahan Baku" data-name="Minyak Goreng">
-                            🛢️ Minyak Goreng
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-dark bg-white quick-chip" data-type="pengeluaran" data-category="Bahan Baku" data-name="Gula & Teh">
-                            🍵 Gula & Teh
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-dark bg-white quick-chip" data-type="pengeluaran" data-category="Kebersihan & Sanitasi" data-name="Sabun Cuci Piring / Pembersih">
-                            🧼 Sabun Cuci
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-success bg-white quick-chip" data-type="tabungan" data-category="Tabungan Harian" data-name="Tabungan Hasil Penjualan Harian">
-                            💰 Tabungan Harian
-                        </button>
-                    </div>
-                    <div class="form-text small mt-1">Klik salah satu tombol di atas untuk mengisi otomatis nama dan jenis kas secara cepat.</div>
-                </div>
-
                 <form action="{{ route('operational-cash.store') }}" method="POST">
                     @csrf
 
@@ -144,7 +113,7 @@
                         <label for="amount" class="form-label fw-semibold">Nominal Uang (Rp) <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <span class="input-group-text bg-white fw-bold">Rp</span>
-                            <input type="number" name="amount" id="amount" class="form-control form-control-lg fw-bold text-dark @error('amount') is-invalid @enderror" value="{{ old('amount') }}" placeholder="Contoh: 35000" min="1" step="500" required>
+                            <input type="number" name="amount" id="amount" class="form-control form-control-lg fw-bold text-dark @error('amount') is-invalid @enderror" value="{{ old('amount') }}" placeholder="Contoh: 35000" min="1" step="1" required>
                         </div>
                         @error('amount')
                             <div class="text-danger small mt-1">{{ $message }}</div>
@@ -168,33 +137,3 @@
     </div>
 </div>
 @endsection
-
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const typePengeluaran = document.getElementById('type-pengeluaran');
-    const typeTabungan = document.getElementById('type-tabungan');
-    const nameInput = document.getElementById('name');
-    const categoryInput = document.getElementById('category');
-    const amountInput = document.getElementById('amount');
-
-    document.querySelectorAll('.quick-chip').forEach(btn => {
-        btn.addEventListener('click', function () {
-            const type = this.dataset.type;
-            const cat = this.dataset.category;
-            const name = this.dataset.name;
-
-            if (type === 'tabungan') {
-                typeTabungan.checked = true;
-            } else {
-                typePengeluaran.checked = true;
-            }
-
-            nameInput.value = name;
-            categoryInput.value = cat;
-            amountInput.focus();
-        });
-    });
-});
-</script>
-@endpush

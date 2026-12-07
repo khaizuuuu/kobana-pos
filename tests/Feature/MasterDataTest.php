@@ -116,4 +116,31 @@ class MasterDataTest extends TestCase
         $this->assertSoftDeleted('menus', ['id' => $menu->id]);
         $this->assertDatabaseHas('transaction_items', ['menu_id' => $menu->id]);
     }
+
+    public function test_owner_can_create_and_update_menus_and_categories(): void
+    {
+        $owner = User::factory()->create(['role' => 'owner', 'is_active' => true]);
+        $category = Category::create(['name' => 'Paket']);
+
+        $this->actingAs($owner)->post('/categories', ['name' => 'Minuman Segar'])->assertRedirect('/categories');
+        $this->assertDatabaseHas('categories', ['name' => 'Minuman Segar']);
+
+        $menu = Menu::create([
+            'code' => 'M10',
+            'name' => 'Ayam Ori',
+            'category_id' => $category->id,
+            'price' => 14000,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($owner)->put("/menus/{$menu->id}", [
+            'code' => 'M10',
+            'name' => 'Ayam Ori Jumbo',
+            'category_id' => $category->id,
+            'price' => 18000,
+            'is_active' => '1',
+        ])->assertRedirect('/menus');
+
+        $this->assertDatabaseHas('menus', ['id' => $menu->id, 'name' => 'Ayam Ori Jumbo', 'price' => 18000]);
+    }
 }

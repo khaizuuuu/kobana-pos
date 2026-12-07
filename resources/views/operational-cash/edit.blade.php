@@ -110,7 +110,7 @@
                         <label for="amount" class="form-label fw-semibold">Nominal Uang (Rp) <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <span class="input-group-text bg-white fw-bold">Rp</span>
-                            <input type="number" name="amount" id="amount" class="form-control form-control-lg fw-bold text-dark @error('amount') is-invalid @enderror" value="{{ old('amount', $operationalCash->amount) }}" min="1" step="500" required>
+                            <input type="number" name="amount" id="amount" class="form-control form-control-lg fw-bold text-dark @error('amount') is-invalid @enderror" value="{{ old('amount', $operationalCash->amount) }}" min="1" step="1" required>
                         </div>
                         @error('amount')
                             <div class="text-danger small mt-1">{{ $message }}</div>

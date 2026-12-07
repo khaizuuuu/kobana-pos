@@ -38,8 +38,8 @@ Route::middleware(['auth', 'role'])->group(function () {
     Route::get('/menus', [MenuController::class, 'index'])->name('menus.index');
     Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
 
-    // Admin Only: Master Mutate, Users & Imports
-    Route::middleware('role:admin')->group(function () {
+    // Admin & Owner: Master Data Mutate (Menus & Categories)
+    Route::middleware('role:admin,owner')->group(function () {
         // Categories CRUD
         Route::get('/categories/create', [CategoryController::class, 'create'])->name('categories.create');
         Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
@@ -54,7 +54,10 @@ Route::middleware(['auth', 'role'])->group(function () {
         Route::put('/menus/{menu}', [MenuController::class, 'update'])->name('menus.update');
         Route::patch('/menus/{menu}/toggle-status', [MenuController::class, 'toggleStatus'])->name('menus.toggle-status');
         Route::delete('/menus/{menu}', [MenuController::class, 'destroy'])->name('menus.destroy');
+    });
 
+    // Admin Only: Users & Imports
+    Route::middleware('role:admin')->group(function () {
         // User Management
         Route::resource('users', UserController::class);
         Route::patch('users/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');

@@ -2,9 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -28,8 +31,8 @@ class AppServiceProvider extends ServiceProvider
             || str_contains((string) config('app.url'), 'https://');
 
         if ($isHttps) {
-            \Illuminate\Support\Facades\URL::forceScheme('https');
-            \Illuminate\Support\Facades\URL::forceRootUrl(config('app.url'));
+            URL::forceScheme('https');
+            URL::forceRootUrl(config('app.url'));
         }
 
         Paginator::useBootstrapFive();
@@ -44,13 +47,13 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // Gates
-        \Illuminate\Support\Facades\Gate::define('admin', fn(\App\Models\User $user) => $user->isAdmin());
-        \Illuminate\Support\Facades\Gate::define('manage-users', fn(\App\Models\User $user) => $user->isAdmin());
-        \Illuminate\Support\Facades\Gate::define('manage-master', fn(\App\Models\User $user) => $user->isAdmin());
-        \Illuminate\Support\Facades\Gate::define('manage-transactions', fn(\App\Models\User $user) => in_array($user->role, ['admin', 'kasir']));
-        \Illuminate\Support\Facades\Gate::define('delete-transaction', fn(\App\Models\User $user) => $user->isAdmin());
-        \Illuminate\Support\Facades\Gate::define('view-analytics', fn(\App\Models\User $user) => in_array($user->role, ['admin', 'owner']));
-        \Illuminate\Support\Facades\Gate::define('run-fp-growth', fn(\App\Models\User $user) => in_array($user->role, ['admin', 'owner']));
-        \Illuminate\Support\Facades\Gate::define('import-data', fn(\App\Models\User $user) => $user->isAdmin());
+        Gate::define('admin', fn (User $user) => $user->isAdmin());
+        Gate::define('manage-users', fn (User $user) => $user->isAdmin());
+        Gate::define('manage-master', fn (User $user) => in_array($user->role, ['admin', 'owner']));
+        Gate::define('manage-transactions', fn (User $user) => in_array($user->role, ['admin', 'kasir']));
+        Gate::define('delete-transaction', fn (User $user) => $user->isAdmin());
+        Gate::define('view-analytics', fn (User $user) => in_array($user->role, ['admin', 'owner']));
+        Gate::define('run-fp-growth', fn (User $user) => in_array($user->role, ['admin', 'owner']));
+        Gate::define('import-data', fn (User $user) => $user->isAdmin());
     }
 }

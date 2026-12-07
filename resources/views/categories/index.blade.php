@@ -11,7 +11,7 @@
                 <h6 class="m-0 fw-bold text-dark d-flex align-items-center gap-2">
                     <i class="bi bi-tags-fill text-warning"></i> Daftar Kategori
                 </h6>
-                @if(auth()->user()?->role === 'admin')
+                @if(in_array(auth()->user()?->role, ['admin', 'owner']))
                     <a href="{{ route('categories.create') }}" class="btn btn-primary btn-sm">
                         <i class="bi bi-plus-circle-fill me-1"></i> Tambah Kategori
                     </a>
@@ -59,7 +59,7 @@
                                         </span>
                                     </td>
                                     <td class="text-end">
-                                        @if(auth()->user()?->role === 'admin')
+                                        @if(in_array(auth()->user()?->role, ['admin', 'owner']))
                                             <div class="btn-group btn-group-sm">
                                                 <a href="{{ route('categories.edit', $cat) }}" class="btn btn-outline-primary" title="Edit Kategori">
                                                     <i class="bi bi-pencil-fill"></i>

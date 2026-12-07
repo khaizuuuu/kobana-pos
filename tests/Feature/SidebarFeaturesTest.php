@@ -157,15 +157,17 @@ class SidebarFeaturesTest extends TestCase
         $this->get(route('transactions.index'))->assertOk();
         $this->get(route('transactions.show', $this->transaction))->assertOk();
         $this->get(route('menus.index'))->assertOk();
+        $this->get(route('menus.create'))->assertOk();
+        $this->get(route('menus.edit', $this->menu))->assertOk();
         $this->get(route('categories.index'))->assertOk();
+        $this->get(route('categories.create'))->assertOk();
+        $this->get(route('categories.edit', $this->category))->assertOk();
         $this->get(route('branches.index'))->assertOk();
         $this->get(route('branches.create'))->assertOk();
         $this->get(route('branches.edit', $this->branch))->assertOk();
         $this->get(route('reports.index'))->assertOk();
 
         // Forbidden
-        $this->get(route('menus.create'))->assertForbidden();
-        $this->get(route('categories.create'))->assertForbidden();
         $this->get(route('imports.index'))->assertForbidden();
         $this->get(route('users.index'))->assertForbidden();
     }
