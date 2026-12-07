@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Branch;
 use App\Models\Category;
 use App\Models\FpAnalysis;
 use App\Models\Menu;
@@ -15,20 +16,29 @@ class SidebarFeaturesTest extends TestCase
 {
     use RefreshDatabase;
 
+    private Branch $branch;
+
     private User $admin;
+
     private User $kasir;
+
     private User $owner;
+
     private Category $category;
+
     private Menu $menu;
+
     private Transaction $transaction;
+
     private FpAnalysis $analysis;
 
     protected function setUp(): void
     {
         parent::setUp();
 
+        $this->branch = Branch::create(['code' => 'KBN01', 'name' => 'Kobana Pusat', 'is_active' => true]);
         $this->admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
-        $this->kasir = User::factory()->create(['role' => 'kasir', 'is_active' => true]);
+        $this->kasir = User::factory()->create(['role' => 'kasir', 'branch_id' => $this->branch->id, 'is_active' => true]);
         $this->owner = User::factory()->create(['role' => 'owner', 'is_active' => true]);
 
         $this->category = Category::create(['name' => 'Ayam Goreng']);
@@ -46,6 +56,7 @@ class SidebarFeaturesTest extends TestCase
             'transaction_time' => '12:00:00',
             'total_items' => 2,
             'total_amount' => 40000,
+            'branch_id' => $this->branch->id,
             'created_by' => $this->admin->id,
         ]);
 

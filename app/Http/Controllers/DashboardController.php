@@ -31,13 +31,8 @@ class DashboardController extends Controller
             ? Carbon::parse($request->date_to)->endOfDay()
             : Carbon::now()->endOfDay();
 
-        $user = $request->user();
-        // Branch filter: if cashier has branch_id, lock to their branch
-        if ($user && $user->isKasir() && $user->branch_id) {
-            $branchId = $user->branch_id;
-        } else {
-            $branchId = $request->input('branch_id');
-        }
+        // Branch filter: kasir terkunci ke cabangnya (403 jika belum ditugaskan)
+        $branchId = $this->resolveBranchFilter($request);
 
         // ── Kartu Ringkasan ───────────────────────────────────────────────
         $baseQuery = Transaction::whereBetween('transaction_date', [
@@ -49,21 +44,21 @@ class DashboardController extends Controller
             $baseQuery->where('branch_id', $branchId);
         }
 
-        $totalOmzet        = (clone $baseQuery)->sum('total_amount');
+        $totalOmzet = (clone $baseQuery)->sum('total_amount');
         $totalTransactions = (clone $baseQuery)->count();
-        $totalItems        = (clone $baseQuery)->sum('total_items');
-        $avgTransaction    = $totalTransactions > 0
+        $totalItems = (clone $baseQuery)->sum('total_items');
+        $avgTransaction = $totalTransactions > 0
             ? (int) round($totalOmzet / $totalTransactions)
             : 0;
 
         $omzetTodayQ = Transaction::whereDate('transaction_date', Carbon::today()->toDateString());
-        $trxTodayQ   = Transaction::whereDate('transaction_date', Carbon::today()->toDateString());
+        $trxTodayQ = Transaction::whereDate('transaction_date', Carbon::today()->toDateString());
         if ($branchId) {
             $omzetTodayQ->where('branch_id', $branchId);
             $trxTodayQ->where('branch_id', $branchId);
         }
         $omzetToday = $omzetTodayQ->sum('total_amount');
-        $trxToday   = $trxTodayQ->count();
+        $trxToday = $trxTodayQ->count();
 
         // Payment Methods Breakdown (Cash vs QRIS)
         $paymentBreakdown = (clone $baseQuery)
@@ -73,32 +68,32 @@ class DashboardController extends Controller
             ->keyBy('payment_method');
 
         $cashExpensePeriod = OperationalCash::where('date', '>=', $dateFrom->toDateString())
-            ->where('date', '<=', $dateTo->toDateString() . ' 23:59:59')
-            ->when($branchId, fn($q) => $q->where('branch_id', $branchId))
+            ->where('date', '<=', $dateTo->toDateString().' 23:59:59')
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
             ->pengeluaran()
             ->sum('amount');
 
         $cashSavingsPeriod = OperationalCash::where('date', '>=', $dateFrom->toDateString())
-            ->where('date', '<=', $dateTo->toDateString() . ' 23:59:59')
-            ->when($branchId, fn($q) => $q->where('branch_id', $branchId))
+            ->where('date', '<=', $dateTo->toDateString().' 23:59:59')
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
             ->tabungan()
             ->sum('amount');
 
         $stats = [
-            'total_omzet'        => $totalOmzet,
+            'total_omzet' => $totalOmzet,
             'total_transactions' => $totalTransactions,
-            'total_items'        => $totalItems,
-            'avg_transaction'    => $avgTransaction,
-            'omzet_today'        => $omzetToday,
-            'trx_today'          => $trxToday,
-            'total_menu'         => Menu::count(),
-            'total_category'     => Category::count(),
-            'omzet_cash'         => (int) ($paymentBreakdown['cash']->omzet ?? 0),
-            'omzet_qris'         => (int) ($paymentBreakdown['qris']->omzet ?? 0),
-            'count_cash'         => (int) ($paymentBreakdown['cash']->total ?? 0),
-            'count_qris'         => (int) ($paymentBreakdown['qris']->total ?? 0),
-            'total_expense'      => (int) $cashExpensePeriod,
-            'total_savings'      => (int) $cashSavingsPeriod,
+            'total_items' => $totalItems,
+            'avg_transaction' => $avgTransaction,
+            'omzet_today' => $omzetToday,
+            'trx_today' => $trxToday,
+            'total_menu' => Menu::count(),
+            'total_category' => Category::count(),
+            'omzet_cash' => (int) ($paymentBreakdown['cash']->omzet ?? 0),
+            'omzet_qris' => (int) ($paymentBreakdown['qris']->omzet ?? 0),
+            'count_cash' => (int) ($paymentBreakdown['cash']->total ?? 0),
+            'count_qris' => (int) ($paymentBreakdown['qris']->total ?? 0),
+            'total_expense' => (int) $cashExpensePeriod,
+            'total_savings' => (int) $cashSavingsPeriod,
         ];
 
         // ── Tren Omzet per Hari ───────────────────────────────────────────
@@ -123,22 +118,22 @@ class DashboardController extends Controller
         }
 
         $trendJam = $trendJamQ->select(
-                DB::raw("$hourExpr as jam"),
-                DB::raw('SUM(total_amount) as omzet'),
-                DB::raw('COUNT(*) as jumlah')
-            )
+            DB::raw("$hourExpr as jam"),
+            DB::raw('SUM(total_amount) as omzet'),
+            DB::raw('COUNT(*) as jumlah')
+        )
             ->groupBy('jam')
             ->orderBy('jam')
             ->get()
-            ->map(fn($r) => [
-                'jam'    => (int) $r->jam,
-                'omzet'  => (int) $r->omzet,
-                'jumlah' => (int) $r->jumlah,
-            ]);
+            ->map(fn ($r) => [
+            'jam' => (int) $r->jam,
+            'omzet' => (int) $r->omzet,
+            'jumlah' => (int) $r->jumlah,
+        ]);
 
         // ── Omzet per Hari dalam Seminggu ─────────────────────────────────
         $dayNames = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
-        $dowExpr  = $driver === 'sqlite'
+        $dowExpr = $driver === 'sqlite'
             ? "CAST(strftime('%w', transaction_date) AS INTEGER)"
             : 'DAYOFWEEK(transaction_date)';
 
@@ -158,9 +153,10 @@ class DashboardController extends Controller
                 } else {
                     $idx = $num === 1 ? 6 : ($num - 2);
                 }
+
                 return [
-                    'hari'   => $dayNames[$idx] ?? 'Minggu',
-                    'omzet'  => (int) $row->omzet,
+                    'hari' => $dayNames[$idx] ?? 'Minggu',
+                    'omzet' => (int) $row->omzet,
                     'jumlah' => (int) $row->jumlah,
                 ];
             });
@@ -179,10 +175,10 @@ class DashboardController extends Controller
         }
 
         $topMenus = $topMenusQ->select(
-                'menus.name as nama',
-                DB::raw('SUM(transaction_items.qty) as qty'),
-                DB::raw('SUM(transaction_items.subtotal) as omzet')
-            )
+            'menus.name as nama',
+            DB::raw('SUM(transaction_items.qty) as qty'),
+            DB::raw('SUM(transaction_items.subtotal) as omzet')
+        )
             ->groupBy('menus.id', 'menus.name')
             ->orderByDesc('omzet')
             ->limit(10)
@@ -203,29 +199,29 @@ class DashboardController extends Controller
         }
 
         $topKategori = $topKategoriQ->select(
-                'categories.name as nama',
-                DB::raw('SUM(transaction_items.subtotal) as omzet')
-            )
+            'categories.name as nama',
+            DB::raw('SUM(transaction_items.subtotal) as omzet')
+        )
             ->groupBy('categories.id', 'categories.name')
             ->orderByDesc('omzet')
             ->get();
 
         // ── Pre-build chart-ready arrays (simple scalars, safe for @json) ─
         $chartTrendLabels = $trendDays->pluck('tgl')->values()->all();
-        $chartTrendOmzet  = $trendDays->pluck('omzet')->map(fn($v) => (int) $v)->values()->all();
-        $chartTrendJumlah = $trendDays->pluck('jumlah')->map(fn($v) => (int) $v)->values()->all();
+        $chartTrendOmzet = $trendDays->pluck('omzet')->map(fn ($v) => (int) $v)->values()->all();
+        $chartTrendJumlah = $trendDays->pluck('jumlah')->map(fn ($v) => (int) $v)->values()->all();
 
-        $chartJamLabels   = $trendJam->map(fn($r) => str_pad($r['jam'], 2, '0', STR_PAD_LEFT) . ':00')->values()->all();
-        $chartJamOmzet    = $trendJam->pluck('omzet')->map(fn($v) => (int) $v)->values()->all();
+        $chartJamLabels = $trendJam->map(fn ($r) => str_pad($r['jam'], 2, '0', STR_PAD_LEFT).':00')->values()->all();
+        $chartJamOmzet = $trendJam->pluck('omzet')->map(fn ($v) => (int) $v)->values()->all();
 
-        $chartHariLabels  = collect($trendHari)->pluck('hari')->values()->all();
-        $chartHariOmzet   = collect($trendHari)->pluck('omzet')->map(fn($v) => (int) $v)->values()->all();
+        $chartHariLabels = collect($trendHari)->pluck('hari')->values()->all();
+        $chartHariOmzet = collect($trendHari)->pluck('omzet')->map(fn ($v) => (int) $v)->values()->all();
 
-        $chartMenuLabels  = $topMenus->pluck('nama')->values()->all();
-        $chartMenuOmzet   = $topMenus->pluck('omzet')->map(fn($v) => (int) $v)->values()->all();
+        $chartMenuLabels = $topMenus->pluck('nama')->values()->all();
+        $chartMenuOmzet = $topMenus->pluck('omzet')->map(fn ($v) => (int) $v)->values()->all();
 
-        $chartKatLabels   = $topKategori->pluck('nama')->values()->all();
-        $chartKatOmzet    = $topKategori->pluck('omzet')->map(fn($v) => (int) $v)->values()->all();
+        $chartKatLabels = $topKategori->pluck('nama')->values()->all();
+        $chartKatOmzet = $topKategori->pluck('omzet')->map(fn ($v) => (int) $v)->values()->all();
 
         $branches = Branch::where('is_active', true)->orderBy('name')->get();
         $selectedBranchId = $branchId;
@@ -242,10 +238,10 @@ class DashboardController extends Controller
             'branches',
             'selectedBranchId',
             'chartTrendLabels', 'chartTrendOmzet', 'chartTrendJumlah',
-            'chartJamLabels',   'chartJamOmzet',
-            'chartHariLabels',  'chartHariOmzet',
-            'chartMenuLabels',  'chartMenuOmzet',
-            'chartKatLabels',   'chartKatOmzet'
+            'chartJamLabels', 'chartJamOmzet',
+            'chartHariLabels', 'chartHariOmzet',
+            'chartMenuLabels', 'chartMenuOmzet',
+            'chartKatLabels', 'chartKatOmzet'
         ));
     }
 }

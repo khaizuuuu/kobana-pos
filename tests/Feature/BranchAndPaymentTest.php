@@ -17,10 +17,15 @@ class BranchAndPaymentTest extends TestCase
     use RefreshDatabase;
 
     private Branch $branch1;
+
     private Branch $branch2;
+
     private User $admin;
+
     private User $kasirCabang1;
+
     private User $kasirCabang2;
+
     private Menu $menu;
 
     protected function setUp(): void
@@ -82,7 +87,7 @@ class BranchAndPaymentTest extends TestCase
                 'qty' => 2,
                 'discount' => 0,
                 'subtotal' => 36000,
-            ]
+            ],
         ];
 
         $response = $this->actingAs($this->kasirCabang1)->post(route('transactions.store'), [
@@ -113,7 +118,7 @@ class BranchAndPaymentTest extends TestCase
                 'qty' => 1,
                 'discount' => 0,
                 'subtotal' => 18000,
-            ]
+            ],
         ];
 
         $response = $this->actingAs($this->kasirCabang1)->post(route('transactions.store'), [
@@ -243,7 +248,7 @@ class BranchAndPaymentTest extends TestCase
         Storage::fake('public');
 
         // Simple 1x1 base64 transparent gif or jpeg
-        $base64Image = 'data:image/jpeg;base64,' . base64_encode('fake-binary-image-data-from-camera');
+        $base64Image = 'data:image/jpeg;base64,'.base64_encode('fake-binary-image-data-from-camera');
 
         $cart = [
             [
@@ -253,7 +258,7 @@ class BranchAndPaymentTest extends TestCase
                 'qty' => 1,
                 'discount' => 0,
                 'subtotal' => 18000,
-            ]
+            ],
         ];
 
         $response = $this->actingAs($this->kasirCabang1)->post(route('transactions.store'), [
@@ -275,6 +280,8 @@ class BranchAndPaymentTest extends TestCase
         $showRes = $this->actingAs($this->kasirCabang1)->get(route('transactions.show', $transaction));
         $showRes->assertOk();
         $showRes->assertSee($transaction->payment_proof_url);
+        $showRes->assertSee('NEO KOBANA');
+        $showRes->assertSee('Struk Pembelian');
     }
 
     public function test_cashier_can_store_qris_transaction_with_uploaded_file(): void
@@ -291,7 +298,7 @@ class BranchAndPaymentTest extends TestCase
                 'qty' => 1,
                 'discount' => 0,
                 'subtotal' => 18000,
-            ]
+            ],
         ];
 
         $response = $this->actingAs($this->kasirCabang2)->post(route('transactions.store'), [
@@ -337,7 +344,7 @@ class BranchAndPaymentTest extends TestCase
                 'qty' => 1,
                 'discount' => 0,
                 'subtotal' => 18000,
-            ]
+            ],
         ];
 
         $response = $this->actingAs($this->admin)->put(route('transactions.update', $transaction), [

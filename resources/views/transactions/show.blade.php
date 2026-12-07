@@ -3,9 +3,30 @@
 @section('title', 'Detail Transaksi ' . $transaction->transaction_code)
 @section('page-title', 'Detail Transaksi: ' . $transaction->transaction_code)
 
+@push('styles')
+<style>
+    .receipt-card {
+        max-width: 340px;
+        border: 1px solid #d1d5db !important;
+        border-radius: 12px !important;
+        box-shadow: none !important;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        color: #1f2937;
+    }
+    .receipt-num { font-variant-numeric: tabular-nums; }
+    .receipt-divider { border: 0; border-top: 1px solid #9ca3af; opacity: 1; }
+    @media print {
+        #sidebar-wrapper, nav.main-navbar, footer, .d-print-none { display: none !important; }
+        #page-content-wrapper, .main-container, .receipt-col { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+        #receipt-area { max-width: 80mm !important; border: none !important; box-shadow: none !important; margin: 0 auto !important; padding: 0.75rem !important; }
+    }
+</style>
+@endpush
+
 @section('content')
 <div class="row g-4">
-    <div class="col-lg-8">
+    <div class="col-lg-8 d-print-none">
         <div class="card shadow-sm mb-4">
             <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
                 <h6 class="m-0 fw-bold text-dark d-flex align-items-center gap-2">
@@ -160,9 +181,59 @@
         </div>
     </div>
 
-    <!-- Panel Samping: Bukti QRIS -->
-    <div class="col-lg-4">
-        <div class="card shadow-sm mb-4">
+    <!-- Panel Samping: Struk Pembelian & Bukti QRIS -->
+    <div class="col-lg-4 receipt-col">
+        @php
+            $subtotal = $transaction->items->sum(fn($i) => $i->price * $i->qty);
+        @endphp
+        <div id="receipt-area" class="card receipt-card bg-white mx-auto p-4 mb-4">
+            <div class="text-center">
+                <div class="fw-semibold fs-5 lh-sm text-dark">NEO KOBANA</div>
+                <div class="small text-secondary mt-1">FRIED CHICKEN</div>
+                <div class="small text-dark mt-1">Struk Pembelian</div>
+            </div>
+
+            <hr class="receipt-divider my-3">
+
+            <div class="d-flex flex-column gap-2">
+                <div>No. Transaksi: {{ $transaction->transaction_code }}</div>
+                <div>Tanggal: {{ format_tanggal($transaction->transaction_date, 'd F Y') }}</div>
+                <div>Kasir: {{ $transaction->creator?->name ?? 'Admin' }}</div>
+            </div>
+
+            <hr class="receipt-divider my-3">
+
+            <div class="fw-bold mb-2">Detail Pembelian</div>
+            <div class="d-flex flex-column gap-2">
+                @foreach($transaction->items as $item)
+                    <div class="d-flex justify-content-between align-items-baseline gap-3">
+                        <span>{{ $item->menu?->name ?? 'Menu #' . $item->menu_id }}</span>
+                        <span class="receipt-num text-nowrap">{{ $item->qty }} x {{ number_format($item->price, 0, ',', '.') }}</span>
+                    </div>
+                @endforeach
+            </div>
+
+            <hr class="receipt-divider my-3">
+
+            <div class="d-flex justify-content-between align-items-baseline mb-2">
+                <span>Subtotal</span>
+                <span class="receipt-num">Rp{{ number_format($subtotal, 0, ',', '.') }}</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-baseline">
+                <span>Total</span>
+                <span class="receipt-num fs-5 fw-bold text-dark">Rp{{ number_format($transaction->total_amount, 0, ',', '.') }}</span>
+            </div>
+
+            <hr class="receipt-divider my-3">
+
+            <div class="d-flex flex-column gap-2">
+                <div>Metode pembayaran: {{ $transaction->payment_method === 'cash' ? 'Tunai' : $transaction->payment_method_label }}</div>
+                <div>Terima kasih atas kunjungan Anda.</div>
+            </div>
+            <div class="text-center mt-3">Selamat menikmati!</div>
+        </div>
+
+        <div class="card shadow-sm mb-4 d-print-none">
             <div class="card-header bg-white py-3">
                 <h6 class="m-0 fw-bold text-dark d-flex align-items-center gap-2">
                     <i class="bi bi-camera-fill text-primary"></i> Bukti Pembayaran QRIS
@@ -194,7 +265,7 @@
 
 @if($transaction->payment_proof)
 <!-- Modal Bukti Transaksi -->
-<div class="modal fade" id="proofModal" tabindex="-1" aria-labelledby="proofModalLabel" aria-hidden="true">
+<div class="modal fade d-print-none" id="proofModal" tabindex="-1" aria-labelledby="proofModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
             <div class="modal-header">

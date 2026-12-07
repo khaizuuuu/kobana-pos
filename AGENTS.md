@@ -1,3 +1,10 @@
+<user-git-workflow-rule>
+# Aturan Wajib Git, VS Code Lokal & Push GitHub
+- **Edit file proyek lokal / VS Code langsung diperbolehkan** saat mengerjakan atau memperbaiki fitur.
+- **JANGAN PERNAH menjalankan `git push` ke GitHub secara otomatis** di awal sesi maupun setelah memperbaiki/menambahkan fitur.
+- Tunggu instruksi eksplisit dari user terlebih dahulu sebelum melakukan `git push` (atau `git commit` jika belum diminta).
+</user-git-workflow-rule>
+
 <laravel-boost-guidelines>
 # Laravel Application
 

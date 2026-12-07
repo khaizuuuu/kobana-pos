@@ -3,8 +3,12 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FpGrowthController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\MenuController;
+use App\Http\Controllers\OperationalCashController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -19,8 +23,8 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 });
 
-// Authenticated Routes
-Route::middleware('auth')->group(function () {
+// Authenticated Routes (role middleware without args enforces is_active across all auth routes)
+Route::middleware(['auth', 'role'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     // Profile & Change Password
@@ -60,37 +64,44 @@ Route::middleware('auth')->group(function () {
         Route::post('/imports', [ImportController::class, 'store'])->name('imports.store');
     });
 
-// Transaction routes
-    Route::get('/transactions', [App\Http\Controllers\TransactionController::class, 'index'])->name('transactions.index');
-    Route::get('/transactions/create', [App\Http\Controllers\TransactionController::class, 'create'])->name('transactions.create');
-    Route::post('/transactions', [App\Http\Controllers\TransactionController::class, 'store'])->name('transactions.store');
+    // Transaction routes
+    Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
+    Route::middleware('role:admin,kasir')->group(function () {
+        Route::get('/transactions/create', [TransactionController::class, 'create'])->name('transactions.create');
+        Route::post('/transactions', [TransactionController::class, 'store'])->name('transactions.store');
+    });
     // Transaction detail and admin actions
-    Route::get('/transactions/{transaction}', [App\Http\Controllers\TransactionController::class, 'show'])->name('transactions.show');
+    Route::get('/transactions/{transaction}', [TransactionController::class, 'show'])->name('transactions.show');
     Route::middleware('role:admin')->group(function () {
-        Route::delete('/transactions', [App\Http\Controllers\TransactionController::class, 'destroyAll'])->name('transactions.destroy-all');
-        Route::get('/transactions/{transaction}/edit', [App\Http\Controllers\TransactionController::class, 'edit'])->name('transactions.edit');
-        Route::put('/transactions/{transaction}', [App\Http\Controllers\TransactionController::class, 'update'])->name('transactions.update');
-        Route::delete('/transactions/{transaction}', [App\Http\Controllers\TransactionController::class, 'destroy'])->name('transactions.destroy');
+        Route::delete('/transactions', [TransactionController::class, 'destroyAll'])->name('transactions.destroy-all');
+        Route::get('/transactions/{transaction}/edit', [TransactionController::class, 'edit'])->name('transactions.edit');
+        Route::put('/transactions/{transaction}', [TransactionController::class, 'update'])->name('transactions.update');
+        Route::delete('/transactions/{transaction}', [TransactionController::class, 'destroy'])->name('transactions.destroy');
     });
 
     // Operational Cash (Buku Kas & Belanja Harian Warung)
-    Route::delete('/operational-cash', [App\Http\Controllers\OperationalCashController::class, 'destroyAll'])
+    Route::get('/operational-cash', [OperationalCashController::class, 'index'])
+        ->name('operational-cash.index');
+    Route::middleware('role:admin,kasir')->group(function () {
+        Route::resource('operational-cash', OperationalCashController::class)
+            ->only(['create', 'store', 'edit', 'update', 'destroy']);
+    });
+    Route::delete('/operational-cash', [OperationalCashController::class, 'destroyAll'])
         ->middleware('role:admin')
         ->name('operational-cash.destroy-all');
-    Route::resource('operational-cash', App\Http\Controllers\OperationalCashController::class)->except(['show']);
 
     // Analysis: FP-Growth (admin & owner)
     Route::middleware('role:admin,owner')->group(function () {
-        Route::get('/analysis/fp-growth', [App\Http\Controllers\FpGrowthController::class, 'index'])->name('analysis.fp-growth');
-        Route::post('/analysis/fp-growth', [App\Http\Controllers\FpGrowthController::class, 'store'])->name('analysis.fp-growth.store');
-        Route::get('/analysis/fp-growth/{analysis}', [App\Http\Controllers\FpGrowthController::class, 'show'])->name('analysis.fp-growth.show');
-        Route::delete('/analysis/fp-growth/{analysis}', [App\Http\Controllers\FpGrowthController::class, 'destroy'])->name('analysis.fp-growth.destroy');
+        Route::get('/analysis/fp-growth', [FpGrowthController::class, 'index'])->name('analysis.fp-growth');
+        Route::post('/analysis/fp-growth', [FpGrowthController::class, 'store'])->name('analysis.fp-growth.store');
+        Route::get('/analysis/fp-growth/{analysis}', [FpGrowthController::class, 'show'])->name('analysis.fp-growth.show');
+        Route::delete('/analysis/fp-growth/{analysis}', [FpGrowthController::class, 'destroy'])->name('analysis.fp-growth.destroy');
     });
 
     // Reports (admin & owner)
     Route::middleware('role:admin,owner')->group(function () {
-        Route::get('/reports', [App\Http\Controllers\ReportController::class, 'index'])->name('reports.index');
-        Route::get('/reports/export-excel', [App\Http\Controllers\ReportController::class, 'exportExcel'])->name('reports.export-excel');
-        Route::get('/reports/export-pdf', [App\Http\Controllers\ReportController::class, 'exportPdf'])->name('reports.export-pdf');
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/export-excel', [ReportController::class, 'exportExcel'])->name('reports.export-excel');
+        Route::get('/reports/export-pdf', [ReportController::class, 'exportPdf'])->name('reports.export-pdf');
     });
 });

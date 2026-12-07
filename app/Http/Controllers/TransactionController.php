@@ -22,6 +22,8 @@ class TransactionController extends Controller
      */
     public function create(Request $request): View
     {
+        $this->resolveBranchFilter($request);
+
         // Only active menus are allowed for POS
         $menus = Menu::where('is_active', true)->orderBy('name')->get();
         $branches = Branch::where('is_active', true)->orderBy('name')->get();
@@ -37,38 +39,34 @@ class TransactionController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        // Determine branch before validation: cashier is locked to their branch (403 if unassigned)
+        $user = $request->user();
+        $branchId = $this->resolveBranchFilter($request, $user?->branch_id ?: Branch::first()?->id);
+
         // Validate cart payload and payment info
         $validated = $request->validate([
-            'cart'                 => ['required', 'json'],
-            'branch_id'            => ['nullable', 'exists:branches,id'],
-            'payment_method'       => ['required', 'string', 'in:cash,qris'],
-            'cash_amount'          => ['nullable', 'numeric', 'min:0'],
-            'payment_note'         => ['nullable', 'string', 'max:255'],
-            'payment_proof_file'   => ['nullable', 'image', 'max:5120'],
+            'cart' => ['required', 'json'],
+            'branch_id' => ['nullable', 'exists:branches,id'],
+            'payment_method' => ['required', 'string', 'in:cash,qris'],
+            'cash_amount' => ['nullable', 'numeric', 'min:0'],
+            'payment_note' => ['nullable', 'string', 'max:255'],
+            'payment_proof_file' => ['nullable', 'image', 'max:5120'],
             'payment_proof_camera' => ['nullable', 'string'],
         ]);
 
         $cart = json_decode($validated['cart'], true);
-        if (empty($cart) || !is_array($cart)) {
+        if (empty($cart) || ! is_array($cart)) {
             return back()->with('error', 'Keranjang belanja kosong.');
         }
 
         // Server-side validation of each line
         foreach ($cart as $item) {
-            if (!isset($item['menu_id'], $item['qty'])) {
+            if (! isset($item['menu_id'], $item['qty'])) {
                 return back()->with('error', 'Data item tidak lengkap.');
             }
             if ($item['qty'] <= 0) {
                 return back()->with('error', 'Kuantitas harus lebih dari 0.');
             }
-        }
-
-        // Determine branch: cashier is locked to their branch, admin can choose
-        $user = $request->user();
-        if ($user && $user->isKasir() && $user->branch_id) {
-            $branchId = $user->branch_id;
-        } else {
-            $branchId = $request->input('branch_id') ?: ($user?->branch_id ?: Branch::first()?->id);
         }
 
         $paymentMethod = $validated['payment_method'];
@@ -100,21 +98,21 @@ class TransactionController extends Controller
                     'updated_at' => now(),
                 ]);
             }
-            $code = 'TRX' . Carbon::now()->format('Ymd') . sprintf('%05d', $next);
+            $code = 'TRX'.Carbon::now()->format('Ymd').sprintf('%05d', $next);
 
             $transaction = Transaction::create([
                 'transaction_code' => $code,
                 'transaction_date' => Carbon::now()->toDateString(),
                 'transaction_time' => Carbon::now()->toTimeString(),
-                'total_items'      => 0,
-                'total_amount'     => 0,
-                'branch_id'        => $branchId,
-                'payment_method'   => $paymentMethod,
-                'cash_amount'      => 0,
-                'change_amount'    => 0,
-                'payment_note'     => $paymentNote,
-                'payment_proof'    => $paymentProof,
-                'created_by'       => $request->user()->id,
+                'total_items' => 0,
+                'total_amount' => 0,
+                'branch_id' => $branchId,
+                'payment_method' => $paymentMethod,
+                'cash_amount' => 0,
+                'change_amount' => 0,
+                'payment_note' => $paymentNote,
+                'payment_proof' => $paymentProof,
+                'created_by' => $request->user()->id,
             ]);
 
             $totalItems = 0;
@@ -132,11 +130,11 @@ class TransactionController extends Controller
                 }
                 TransactionItem::create([
                     'transaction_id' => $transaction->id,
-                    'menu_id'        => $menu->id,
-                    'qty'            => $qty,
-                    'price'          => $price,
-                    'discount'       => $discount,
-                    'subtotal'       => $subtotal,
+                    'menu_id' => $menu->id,
+                    'qty' => $qty,
+                    'price' => $price,
+                    'discount' => $discount,
+                    'subtotal' => $subtotal,
                 ]);
                 $totalItems += $qty;
                 $totalAmount += $subtotal;
@@ -152,15 +150,15 @@ class TransactionController extends Controller
             }
 
             $transaction->update([
-                'total_items'   => $totalItems,
-                'total_amount'  => $totalAmount,
-                'cash_amount'   => $cashAmount,
+                'total_items' => $totalItems,
+                'total_amount' => $totalAmount,
+                'cash_amount' => $cashAmount,
                 'change_amount' => $changeAmount,
             ]);
         });
 
         return redirect()->route('transactions.show', $transaction)
-            ->with('success', 'Transaksi ' . $transaction->transaction_code . ' berhasil disimpan!');
+            ->with('success', 'Transaksi '.$transaction->transaction_code.' berhasil disimpan!');
     }
 
     /**
@@ -169,13 +167,10 @@ class TransactionController extends Controller
     public function index(Request $request): View
     {
         $query = Transaction::with(['creator', 'branch']);
-        $user = $request->user();
+        $branchId = $this->resolveBranchFilter($request);
 
-        // Branch filtering: if cashier has an assigned branch, lock to their branch
-        if ($user && $user->isKasir() && $user->branch_id) {
-            $query->where('branch_id', $user->branch_id);
-        } elseif ($request->filled('branch_id')) {
-            $query->where('branch_id', $request->input('branch_id'));
+        if ($branchId) {
+            $query->where('branch_id', $branchId);
         }
 
         // Payment Method filter
@@ -212,9 +207,12 @@ class TransactionController extends Controller
     /**
      * Show transaction detail.
      */
-    public function show(Transaction $transaction): View
+    public function show(Request $request, Transaction $transaction): View
     {
+        $this->authorizeBranchRecord($request, $transaction->branch_id);
+
         $transaction->load(['items.menu', 'branch', 'creator']);
+
         return view('transactions.show', compact('transaction'));
     }
 
@@ -230,10 +228,10 @@ class TransactionController extends Controller
 
         $existingItems = $transaction->items->map(function ($i) {
             return [
-                'menu_id'  => $i->menu_id,
-                'name'     => $i->menu->name ?? 'Menu #' . $i->menu_id,
-                'qty'      => (int) $i->qty,
-                'price'    => (int) $i->price,
+                'menu_id' => $i->menu_id,
+                'name' => $i->menu->name ?? 'Menu #'.$i->menu_id,
+                'qty' => (int) $i->qty,
+                'price' => (int) $i->price,
                 'discount' => (int) $i->discount,
                 'subtotal' => (int) $i->subtotal,
             ];
@@ -250,18 +248,18 @@ class TransactionController extends Controller
         Gate::authorize('admin');
 
         $validated = $request->validate([
-            'cart'                 => ['required', 'json'],
-            'branch_id'            => ['nullable', 'exists:branches,id'],
-            'payment_method'       => ['required', 'string', 'in:cash,qris'],
-            'cash_amount'          => ['nullable', 'numeric', 'min:0'],
-            'payment_note'         => ['nullable', 'string', 'max:255'],
-            'payment_proof_file'   => ['nullable', 'image', 'max:5120'],
+            'cart' => ['required', 'json'],
+            'branch_id' => ['nullable', 'exists:branches,id'],
+            'payment_method' => ['required', 'string', 'in:cash,qris'],
+            'cash_amount' => ['nullable', 'numeric', 'min:0'],
+            'payment_note' => ['nullable', 'string', 'max:255'],
+            'payment_proof_file' => ['nullable', 'image', 'max:5120'],
             'payment_proof_camera' => ['nullable', 'string'],
             'remove_payment_proof' => ['nullable', 'boolean'],
         ]);
 
         $cart = json_decode($validated['cart'], true);
-        if (empty($cart) || !is_array($cart)) {
+        if (empty($cart) || ! is_array($cart)) {
             return back()->with('error', 'Keranjang belanja kosong.');
         }
 
@@ -290,11 +288,11 @@ class TransactionController extends Controller
                 }
                 TransactionItem::create([
                     'transaction_id' => $transaction->id,
-                    'menu_id'        => $menu->id,
-                    'qty'            => $qty,
-                    'price'          => $price,
-                    'discount'       => $discount,
-                    'subtotal'       => $subtotal,
+                    'menu_id' => $menu->id,
+                    'qty' => $qty,
+                    'price' => $price,
+                    'discount' => $discount,
+                    'subtotal' => $subtotal,
                 ]);
                 $totalItems += $qty;
                 $totalAmount += $subtotal;
@@ -309,14 +307,14 @@ class TransactionController extends Controller
             }
 
             $transaction->update([
-                'total_items'    => $totalItems,
-                'total_amount'   => $totalAmount,
-                'branch_id'      => $branchId,
+                'total_items' => $totalItems,
+                'total_amount' => $totalAmount,
+                'branch_id' => $branchId,
                 'payment_method' => $paymentMethod,
-                'cash_amount'    => $cashAmount,
-                'change_amount'  => $changeAmount,
-                'payment_note'   => $paymentNote,
-                'payment_proof'  => $paymentProof,
+                'cash_amount' => $cashAmount,
+                'change_amount' => $changeAmount,
+                'payment_note' => $paymentNote,
+                'payment_proof' => $paymentProof,
             ]);
         });
 
@@ -335,6 +333,7 @@ class TransactionController extends Controller
         }
         $transaction->items()->delete();
         $transaction->delete();
+
         return redirect()->route('transactions.index')
             ->with('success', 'Transaksi berhasil dihapus.');
     }
@@ -347,7 +346,7 @@ class TransactionController extends Controller
         Gate::authorize('admin');
 
         $proofs = Transaction::whereNotNull('payment_proof')->pluck('payment_proof')->all();
-        if (!empty($proofs)) {
+        if (! empty($proofs)) {
             Storage::disk('public')->delete($proofs);
         }
 
@@ -377,6 +376,7 @@ class TransactionController extends Controller
             if ($currentProof && Storage::disk('public')->exists($currentProof)) {
                 Storage::disk('public')->delete($currentProof);
             }
+
             return $request->file('payment_proof_file')->store('payment_proofs', 'public');
         }
 
@@ -389,8 +389,9 @@ class TransactionController extends Controller
                     if ($currentProof && Storage::disk('public')->exists($currentProof)) {
                         Storage::disk('public')->delete($currentProof);
                     }
-                    $path = 'payment_proofs/qris_' . Str::random(20) . '.' . $ext;
+                    $path = 'payment_proofs/qris_'.Str::random(20).'.'.$ext;
                     Storage::disk('public')->put($path, $decoded);
+
                     return $path;
                 }
             }
