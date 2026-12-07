@@ -55,11 +55,27 @@
         <h6 class="m-0 fw-bold text-dark d-flex align-items-center gap-2">
             <i class="bi bi-wallet2 text-danger"></i> Daftar Pengeluaran Belanja & Tabungan Kasir
         </h6>
-        @if(in_array(auth()->user()->role, ['admin', 'kasir']))
-        <a href="{{ route('operational-cash.create') }}" class="btn btn-danger btn-sm shadow-sm">
-            <i class="bi bi-plus-circle me-1"></i> + Catat Belanja / Tabungan
-        </a>
-        @endif
+        <div class="d-flex flex-wrap gap-2">
+            @if(auth()->user()?->role === 'admin' && $records->total() > 0)
+                <form action="{{ route('operational-cash.destroy-all') }}" method="POST" class="d-inline" id="del-all-cash">
+                    @csrf
+                    @method('DELETE')
+                    <button type="button" class="btn btn-outline-danger btn-sm"
+                            data-confirm
+                            data-confirm-title="Hapus Semua Riwayat Kas?"
+                            data-confirm-message="Semua catatan belanja operasional & tabungan akan dihapus permanen. Data tidak dapat dikembalikan!"
+                            data-confirm-btn="Ya, Hapus Semua"
+                            data-confirm-form="del-all-cash">
+                        <i class="bi bi-trash3-fill me-1"></i> Hapus Semua
+                    </button>
+                </form>
+            @endif
+            @if(in_array(auth()->user()->role, ['admin', 'kasir']))
+            <a href="{{ route('operational-cash.create') }}" class="btn btn-danger btn-sm shadow-sm">
+                <i class="bi bi-plus-circle me-1"></i> + Catat Belanja / Tabungan
+            </a>
+            @endif
+        </div>
     </div>
 
     {{-- ─── Filter Bar ─────────────────────────────────────────────────────── --}}

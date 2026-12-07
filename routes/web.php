@@ -74,6 +74,9 @@ Route::middleware('auth')->group(function () {
     });
 
     // Operational Cash (Buku Kas & Belanja Harian Warung)
+    Route::delete('/operational-cash', [App\Http\Controllers\OperationalCashController::class, 'destroyAll'])
+        ->middleware('role:admin')
+        ->name('operational-cash.destroy-all');
     Route::resource('operational-cash', App\Http\Controllers\OperationalCashController::class)->except(['show']);
 
     // Analysis: FP-Growth (admin & owner)

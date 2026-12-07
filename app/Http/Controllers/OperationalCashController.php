@@ -7,6 +7,7 @@ use App\Models\OperationalCash;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class OperationalCashController extends Controller
@@ -206,5 +207,17 @@ class OperationalCashController extends Controller
 
         return redirect()->route('operational-cash.index')
             ->with('success', "Catatan \"{$name}\" berhasil dihapus!");
+    }
+
+    /**
+     * Hapus semua riwayat kas & belanja (khusus admin).
+     */
+    public function destroyAll(): RedirectResponse
+    {
+        Gate::authorize('admin');
+        OperationalCash::query()->delete();
+
+        return redirect()->route('operational-cash.index')
+            ->with('success', 'Semua riwayat kas & belanja berhasil dihapus.');
     }
 }

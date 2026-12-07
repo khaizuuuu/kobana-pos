@@ -190,4 +190,23 @@ class OperationalCashTest extends TestCase
         $response->assertSee('Total Belanja Operasional Warung');
         $response->assertSee('Total Tabungan / Setor Kas');
     }
+
+    public function test_admin_can_delete_all_operational_cash_records(): void
+    {
+        OperationalCash::create([
+            'date'      => now()->toDateString(),
+            'branch_id' => $this->branch1->id,
+            'user_id'   => $this->kasir1->id,
+            'type'      => 'pengeluaran',
+            'name'      => 'Minyak Goreng',
+            'amount'    => 75000,
+        ]);
+
+        $this->actingAs($this->kasir1)->delete(route('operational-cash.destroy-all'))->assertForbidden();
+
+        $this->actingAs($this->admin)->delete(route('operational-cash.destroy-all'))
+            ->assertRedirect(route('operational-cash.index'));
+
+        $this->assertDatabaseCount('operational_cashes', 0);
+    }
 }
