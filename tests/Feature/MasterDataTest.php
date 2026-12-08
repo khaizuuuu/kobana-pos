@@ -162,4 +162,36 @@ class MasterDataTest extends TestCase
         $this->actingAs($owner)->from(route('branches.index'))->delete(route('branches.destroy', $usedBranch))->assertRedirect(route('branches.index'));
         $this->assertDatabaseHas('branches', ['id' => $usedBranch->id]);
     }
+
+    public function test_owner_and_admin_can_reassign_or_detach_branch_users(): void
+    {
+        $owner = User::factory()->create(['role' => 'owner', 'is_active' => true]);
+        $branchA = \App\Models\Branch::create(['code' => 'KBN94', 'name' => 'Cabang Alpha', 'is_active' => true]);
+        $branchB = \App\Models\Branch::create(['code' => 'KBN95', 'name' => 'Cabang Beta', 'is_active' => true]);
+        $kasirA = User::factory()->create(['name' => 'Kasir Alpha', 'role' => 'kasir', 'branch_id' => $branchA->id, 'is_active' => true]);
+        $kasirB = User::factory()->create(['name' => 'Kasir Beta', 'role' => 'kasir', 'branch_id' => $branchB->id, 'is_active' => true]);
+
+        // Owner memindahkan Kasir Beta ke Cabang Alpha dan mempertahankan Kasir Alpha
+        $this->actingAs($owner)->put(route('branches.update', $branchA), [
+            'code' => 'KBN94',
+            'name' => 'Cabang Alpha',
+            'is_active' => '1',
+            'sync_users' => '1',
+            'user_ids' => [$kasirA->id, $kasirB->id],
+        ])->assertRedirect(route('branches.index'));
+
+        $this->assertDatabaseHas('users', ['id' => $kasirA->id, 'branch_id' => $branchA->id]);
+        $this->assertDatabaseHas('users', ['id' => $kasirB->id, 'branch_id' => $branchA->id]);
+
+        // Owner melepas semua user dari Cabang Alpha sehingga jumlah user menjadi 0
+        $this->actingAs($owner)->put(route('branches.update', $branchA), [
+            'code' => 'KBN94',
+            'name' => 'Cabang Alpha',
+            'is_active' => '1',
+            'sync_users' => '1',
+        ])->assertRedirect(route('branches.index'));
+
+        $this->assertDatabaseHas('users', ['id' => $kasirA->id, 'branch_id' => null]);
+        $this->assertDatabaseHas('users', ['id' => $kasirB->id, 'branch_id' => null]);
+    }
 }

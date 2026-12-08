@@ -34,10 +34,41 @@
     @enderror
 </div>
 
-<div class="mb-4">
+<div class="mb-3">
     <div class="form-check form-switch">
         <input class="form-check-input" type="checkbox" name="is_active" id="is_active" value="1"
                {{ old('is_active', $branch->is_active ?? true) ? 'checked' : '' }}>
         <label class="form-check-label fw-semibold" for="is_active">Cabang Aktif</label>
     </div>
 </div>
+
+@if(isset($users) && $users->isNotEmpty())
+@php
+    $selectedUserIds = array_map('intval', old('user_ids', isset($branch) ? $users->where('branch_id', $branch->id)->pluck('id')->all() : []));
+@endphp
+<input type="hidden" name="sync_users" value="1">
+<div class="mb-4">
+    <label class="form-label fw-semibold d-flex justify-content-between align-items-center">
+        <span>Pengguna Ditugaskan ke Cabang Ini</span>
+        <small class="text-muted fw-normal">Centang / lepas untuk mengubah</small>
+    </label>
+    <div class="border rounded p-2 bg-light" style="max-height: 210px; overflow-y: auto;">
+        @foreach($users as $u)
+            <div class="form-check py-1 border-bottom border-light-subtle">
+                <input class="form-check-input" type="checkbox" name="user_ids[]" value="{{ $u->id }}" id="branch_user_{{ $u->id }}"
+                       {{ in_array($u->id, $selectedUserIds, true) ? 'checked' : '' }}>
+                <label class="form-check-label d-flex justify-content-between align-items-center gap-2 w-100" for="branch_user_{{ $u->id }}">
+                    <span>
+                        <span class="fw-semibold">{{ $u->name }}</span>
+                        <span class="badge badge-role-{{ $u->role }} ms-1" style="font-size: 0.65rem;">{{ ucfirst($u->role) }}</span>
+                    </span>
+                    @if($u->branch && (!isset($branch) || $u->branch_id !== $branch->id))
+                        <small class="text-muted">(Saat ini: {{ $u->branch->name }})</small>
+                    @endif
+                </label>
+            </div>
+        @endforeach
+    </div>
+    <small class="text-muted">Jumlah transaksi (<code>trx</code>) mengikuti riwayat penjualan asli cabang dan tidak dapat diubah manual.</small>
+</div>
+@endif

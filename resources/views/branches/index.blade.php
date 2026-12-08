@@ -55,9 +55,16 @@
                             <td class="small text-muted">{{ $branch->address ?: '-' }}</td>
                             <td class="small text-muted">{{ $branch->phone ?: '-' }}</td>
                             <td class="text-center">
-                                <span class="badge bg-secondary bg-opacity-10 text-dark border px-2 py-1">
+                                <a href="{{ route('branches.edit', $branch) }}"
+                                   class="badge bg-secondary bg-opacity-10 text-dark border px-2 py-1 text-decoration-none"
+                                   title="Klik untuk ubah daftar pengguna cabang">
                                     {{ $branch->users_count }} user · {{ number_format($branch->transactions_count, 0, ',', '.') }} trx
-                                </span>
+                                </a>
+                                @if($branch->users->isNotEmpty())
+                                    <div class="text-muted mt-1" style="font-size: 0.72rem;">
+                                        {{ $branch->users->pluck('name')->join(', ') }}
+                                    </div>
+                                @endif
                             </td>
                             <td>
                                 @if($branch->is_active)

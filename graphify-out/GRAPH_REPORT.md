@@ -1,12 +1,12 @@
 # Graph Report - antigravity  (2026-12-08)
 
 ## Corpus Check
-- 160 files · ~84,048 words
+- 162 files · ~83,148 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1209 nodes · 1631 edges · 140 communities (69 shown, 71 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 68 edges (avg confidence: 0.85)
+- 1221 nodes · 1647 edges · 141 communities (67 shown, 74 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 67 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
@@ -18,10 +18,10 @@
 - Blade Views & UI Conventions
 - Seeders & Data Init
 - Local Setup & Seeder Guide
+- Environment Setup Checklists
 - SRS Requirements & RBAC Spec
 - Dataset Import Command & Helpers
 - Core Eloquent Models
-- System Spec & Acceptance Docs
 - Operational Cash Controller
 - User Model & App Provider
 - Docker Compose Service Config
@@ -34,20 +34,19 @@
 - Dashboard Analytics Tests
 - Branch Management Controller
 - Agent Git & Boost Rules
-- Illuminate\Foundation\Testing\TestC
-- Controller.php
-- Skill
-- Apply Cross-Site Request Forgery Pr
 - composer.json
 - cache.php
 - 1 Pendahuluan
 - 1 Definisi Aktor Sistem
-- Transaction
+- Illuminate\Foundation\Testing\Refre
+- BranchAndPaymentTest
 - A Validation  HTTP input
 - Architecture Best Practices
 - App\Models\Branch
+- DashboardAnalyticsTest.php
 - ImportDatasetCommand.php
-- format_rupiah()
+- TransactionController.php
+- Branch
 - Config
 - Advanced Query Best Practices
 - Cache Event Discovery During Produc
@@ -55,6 +54,7 @@
 - Basic Usage
 - 1 Arsitektur Perangkat Lunak Tingka
 - CategoryController
+- .destroy()
 - Do Things the Laravel Way
 - Documentation Files
 - Extract Focused Business Operations
@@ -63,8 +63,8 @@
 - Apply Global Scopes Sparingly
 - Define Foreign-Key Constraints Deli
 - require-dev
-- OperationalCashTest
 - Stage2SecurityAuditTest
+- Transaction
 - bootstrap/app.php
 - Add Context to Exception Classes
 - Bound Work Inside the Task
@@ -73,8 +73,8 @@
 - scripts
 - DatabaseSeeder.php
 - container_name
-- AuthAndUserManagementTest
-- ReportController.php
+- MasterDataTest
+- format_rupiah()
 - Choose Between cursor and lazy
 - Http Client
 - Assert the Delivery Mode
@@ -87,32 +87,34 @@
 - driver
 - command
 - command
+- ReportTest.php
 - helpers.php
-- DashboardController
 - Consistency First
 - Naming
 - Consistency First
-- healthcheck
-- ReportTest
 - Composer
 - RoleMiddleware.php
+- AppServiceProvider
 - application
 - Data Providers
 - autoload
 - docker-compose.yml
 - build
 - PHPUnit\Framework\TestCase
+- kasir-pos.js
 - .mcp.json
 - partials.sidebar-links
 - branches/create.blade.php
 - branches/edit.blade.php
 - operational-cash/create.blade.php
 - operational-cash/edit.blade.php
+- transactions/create.blade.php
+- transactions/edit.blade.php
 - Security
 - entrypoint.sh
+- layouts.app
 - layouts.guest
 - change-password.blade.php
-- branches/index.blade.php
 - categories/create.blade.php
 - categories/edit.blade.php
 - categories/index.blade.php
@@ -124,8 +126,6 @@
 - menus/index.blade.php
 - operational-cash/index.blade.php
 - reports/index.blade.php
-- transactions/create.blade.php
-- transactions/edit.blade.php
 - transactions/index.blade.php
 - transactions/show.blade.php
 - users/create.blade.php
@@ -142,12 +142,10 @@
 6. `Kobana Prd Erd Prompt` - 23 edges
 7. `Skill` - 22 edges
 8. `Transaction` - 21 edges
-9. `Branch` - 19 edges
-10. `Erd` - 19 edges
+9. `Erd` - 19 edges
+10. `BranchAndPaymentTest` - 17 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `31 Tabel branches Master Cabang Toko` --conceptually_related_to--> `Branch`  [INFERRED]
-  docs/ERD.md → app/Models/Branch.php
 - `Use ShouldDispatchAfterCommit Inside Transactions` --conceptually_related_to--> `Transaction`  [INFERRED]
   .claude/skills/laravel-best-practices/rules/events-notifications.md → app/Models/Transaction.php
 - `Inject Required Dependencies` --conceptually_related_to--> `require`  [INFERRED]
@@ -156,6 +154,8 @@
   .claude/skills/laravel-best-practices/rules/caching.md → composer.json
 - `Configuration Best Practices` --conceptually_related_to--> `config`  [INFERRED]
   .claude/skills/laravel-best-practices/rules/config.md → composer.json
+- `Configure Time-Based Retry Limits Deliberately` --conceptually_related_to--> `config`  [INFERRED]
+  .claude/skills/laravel-best-practices/rules/queue-jobs.md → composer.json
 
 ## Import Cycles
 - None detected.
@@ -163,7 +163,7 @@
 ## Hyperedges (group relationships)
 - **Active Branch Query Consumers** — graphify_out_memory_query_20261207_144512_e279a4e6_darimana_data_cabang_di_dapatkan_branch_model, graphify_out_memory_query_20261207_144512_e279a4e6_darimana_data_cabang_di_dapatkan_dashboardcontroller, graphify_out_memory_query_20261207_144512_e279a4e6_darimana_data_cabang_di_dapatkan_transactioncontroller, graphify_out_memory_query_20261207_144512_e279a4e6_darimana_data_cabang_di_dapatkan_operationalcashcontroller, graphify_out_memory_query_20261207_144512_e279a4e6_darimana_data_cabang_di_dapatkan_reportcontroller, graphify_out_memory_query_20261207_144512_e279a4e6_darimana_data_cabang_di_dapatkan_usercontroller [EXTRACTED 1.00]
 
-## Communities (140 total, 71 thin omitted)
+## Communities (141 total, 74 thin omitted)
 
 ### Community 0 - "Database Migrations & Schema"
 Cohesion: 0.06
@@ -197,103 +197,95 @@ Nodes (27): Adding a cache to an existing environment, Adding a database to an e
 Cohesion: 0.09
 Nodes (23): 10 Kriteria penerimaan acceptance criteria, 11 Fase pengerjaan kerjakan berurutan, 1 Peran  tujuan, 2 Pengguna  peran, 3 Tech stack, 4 Skema database ERD, 5 Impor dataset, 7 Kebutuhan non-fungsional (+15 more)
 
+### Community 8 - "Environment Setup Checklists"
+Cohesion: 0.13
+Nodes (4): DashboardController, ImportController, MenuController, TransactionController
+
 ### Community 10 - "Dataset Import Command & Helpers"
+Cohesion: 0.16
+Nodes (8): User, {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}(), {closure#9}()
+
+### Community 11 - "Core Eloquent Models"
+Cohesion: 0.13
+Nodes (10): Controller, ReportController, B Controllers  routing, Routing, Keep Controllers Focused on HTTP Concerns, Organize Controllers Around Resources, Routing and Controller Best Practices, Scope Nested Bindings (+2 more)
+
+### Community 13 - "Operational Cash Controller"
 Cohesion: 0.11
 Nodes (19): APIs  Eloquent Resources, Application Structure  Architecture, Conventions, Deployment, Claude, Foundational Context, Frontend Bundling, Model Creation (+11 more)
 
-### Community 11 - "Core Eloquent Models"
-Cohesion: 0.15
-Nodes (3): {closure#1}(), {closure#4}(), TransactionController
-
-### Community 12 - "System Spec & Acceptance Docs"
-Cohesion: 0.12
-Nodes (17): 1 Pemodelan Data Konseptual, 2 Diagram ERD Mermaid Diagram, 310 Tabel fp_frequent_itemsets Pola Itemset Frekuensi Tinggi, 311 Tabel fp_association_rules Aturan Asosiasi Rekomendasi Menu, 312 Tabel import_logs Audit Jejak Impor Dataset, 31 Tabel branches Master Cabang Toko, 32 Tabel users Pengguna  Hak Akses, 33 Tabel categories Kategori Menu (+9 more)
+### Community 14 - "User Model & App Provider"
+Cohesion: 0.11
+Nodes (19): command, container_name, environment, healthcheck, image, networks, ports, restart (+11 more)
 
 ### Community 18 - "Auth & User Management"
-Cohesion: 0.17
-Nodes (5): User, {closure#3}(), {closure#4}(), {closure#7}(), {closure#9}()
+Cohesion: 0.12
+Nodes (16): 1 Pemodelan Data Konseptual, 2 Diagram ERD Mermaid Diagram, 310 Tabel fp_frequent_itemsets Pola Itemset Frekuensi Tinggi, 311 Tabel fp_association_rules Aturan Asosiasi Rekomendasi Menu, 312 Tabel import_logs Audit Jejak Impor Dataset, 32 Tabel users Pengguna  Hak Akses, 33 Tabel categories Kategori Menu, 34 Tabel menus Katalog Produk (+8 more)
 
-### Community 20 - "ERD & Database Table Spec"
-Cohesion: 0.15
-Nodes (4): AppServiceProvider, {closure#5}(), {closure#6}(), {closure#8}()
-
-### Community 21 - "Feature & Cash Test Suites"
+### Community 22 - "Auth Login & Password Flow"
 Cohesion: 0.19
 Nodes (10): Git, GitHub, VS Code, Agent, AGENTS.md, Claude, Setup, Agent (+2 more)
 
-### Community 24 - "Branch Management Controller"
-Cohesion: 0.15
-Nodes (13): command, container_name, environment, image, networks, ports, restart, volumes (+5 more)
-
-### Community 25 - "Agent Git & Boost Rules"
+### Community 23 - "Dashboard Analytics Tests"
 Cohesion: 0.15
 Nodes (13): 11 Entitas Luar External Entities, 12 Penyimpanan Data Data Stores, 1 Notasi  Entitas Sistem, 2 DFD Level 0  Diagram Konteks Context Diagram, 3 DFD Level 1  Dekomposisi Sistem Utama, 41 Dekomposisi Proses 30 Pemrosesan Transaksi POS  Pembayaran QRIS Kamera, 42 Dekomposisi Proses 40 Pencatatan Kas  Belanja Harian Warung, 43 Dekomposisi Proses 50 Pipeline Algoritma FP-Growth (+5 more)
 
-### Community 26 - "Illuminate\Foundation\Testing\TestC"
-Cohesion: 0.18
-Nodes (3): DashboardAnalyticsTest, ExampleTest, TestCase
-
-### Community 27 - "Controller.php"
-Cohesion: 0.20
-Nodes (9): Controller, B Controllers  routing, Routing, Keep Controllers Focused on HTTP Concerns, Organize Controllers Around Resources, Routing and Controller Best Practices, Scope Nested Bindings, Use Implicit Route Model Binding (+1 more)
-
-### Community 28 - "Skill"
+### Community 24 - "Branch Management Controller"
 Cohesion: 0.17
 Nodes (12): Skill, Edge cases, Glob mapping, Ground Rules read before you start, Infer Conventions, Process, Step 0 Orient, Step 1 Predefined sweep (+4 more)
 
-### Community 29 - "Apply Cross-Site Request Forgery Pr"
+### Community 25 - "Agent Git & Boost Rules"
 Cohesion: 0.17
 Nodes (12): Apply Cross-Site Request Forgery Protection, Audit Dependencies, Authorize Protected Actions, Bind Query Parameters, Control Mass Assignment, Security, Encrypt Sensitive Attributes When Appropriate, Escape Output in Its Context (+4 more)
 
-### Community 30 - "composer.json"
+### Community 26 - "composer.json"
 Cohesion: 0.17
 Nodes (11): autoload-dev, psr-4, description, keywords, license, minimum-stability, name, prefer-stable (+3 more)
 
-### Community 32 - "1 Pendahuluan"
+### Community 28 - "1 Pendahuluan"
 Cohesion: 0.17
 Nodes (12): 1 Pendahuluan, 2 AD-01 Autentikasi Pengguna  Penentuan Akses Cabang, 3 AD-02 Transaksi Penjualan Kasir POS  Pembayaran Tunai Cash, 4 AD-03 Transaksi Kasir POS  Pembayaran QRIS  Kamera Bukti, 5 AD-04 Pengelolaan Kas Kecil  Belanja Harian Warung, 6 AD-05 Pipeline Komputasi Data Mining FP-Growth, 7 AD-06 Monitoring Dasbor Analitik  Filter Cabang, 8 AD-07 Impor Massal Dataset Penjualan Excel (+4 more)
 
-### Community 33 - "1 Definisi Aktor Sistem"
+### Community 29 - "1 Definisi Aktor Sistem"
 Cohesion: 0.17
 Nodes (12): 1 Definisi Aktor Sistem, 2 Diagram Use Case Mermaid Diagram, 3 Matriks Keterlacakan Traceability Matrix, 4 Spesifikasi Kasus Penggunaan Rinci Use Case Specifications, Analisis Interaksi Aktor  Sistem POS Kobana, Use Case, Kobana Fried Chicken, UC-04 Transaksi Penjualan Kasir POS (+4 more)
 
-### Community 34 - "Transaction"
-Cohesion: 0.18
-Nodes (5): Transaction, 35 Tabel transactions Header Penjualan POS, 36 Tabel transaction_items Rincian Item Penjualan POS, 37 Tabel transaction_sequences Pengendali Sekuensial Struk, POS Kasir transactionscreate
-
-### Community 35 - "A Validation  HTTP input"
+### Community 32 - "A Validation  HTTP input"
 Cohesion: 0.18
 Nodes (11): A Validation  HTTP input, C Authorization, D Eloquent  models, Detection Checklist, Checklist, E Architecture  organization, F Frontend  views, G Database  migrations (+3 more)
 
-### Community 36 - "Architecture Best Practices"
+### Community 33 - "Architecture Best Practices"
 Cohesion: 0.18
 Nodes (11): Architecture Best Practices, Depend on Contracts at Boundaries, Architecture, Follow Framework Conventions, Inject Required Dependencies, Specify a Deterministic Sort Order, Use Atomic Locks for Race Conditions, Use Concurrencyrun for Parallel Execution (+3 more)
 
-### Community 37 - "App\Models\Branch"
+### Community 34 - "App\Models\Branch"
 Cohesion: 0.18
 Nodes (11): App\Models\Branch, BranchController, branches Table, DashboardController, Database\Seeders\DummyDataSeeder, Kobana Branches (KBN01, KBN02, KBN03), 2026_04_03_000001_create_branches_and_add_branch_payment_columns.php, OperationalCashController (+3 more)
 
-### Community 40 - "Config"
+### Community 35 - "DashboardAnalyticsTest.php"
+Cohesion: 0.22
+Nodes (3): DashboardAnalyticsTest, ExampleTest, TestCase
+
+### Community 39 - "Config"
 Cohesion: 0.20
 Nodes (10): Config, Configuration and Resources, CSS-First Configuration, pestphp/pest-plugin, php-http/discovery, config, allow-plugins, optimize-autoloader (+2 more)
 
-### Community 41 - "Advanced Query Best Practices"
+### Community 40 - "Advanced Query Best Practices"
 Cohesion: 0.20
 Nodes (10): Advanced Query Best Practices, Combine Related Counts with Conditional Aggregates, Compare whereHas with an IN Subquery, Consider a Correlated Subquery for Has-Many Ordering, Create Dynamic Relationships with a Subquery Foreign Key, Design Composite Indexes for the Query, Advanced Queries, Measure Two Simple Queries Against One Complex Query (+2 more)
 
-### Community 42 - "Cache Event Discovery During Produc"
+### Community 41 - "Cache Event Discovery During Produc"
 Cohesion: 0.20
 Nodes (10): Cache Event Discovery During Production Deployment, Dispatch Queued Notifications After Commit, Events Notifications, Events and Notifications Best Practices, Implement HasLocalePreference on Notifiable Models, Queue Slow Notifications, Rely on Event Discovery, Route Notification Channels to Dedicated Queues (+2 more)
 
-### Community 43 - "Back Off Transient Failures"
+### Community 42 - "Back Off Transient Failures"
 Cohesion: 0.20
 Nodes (10): Back Off Transient Failures, Batch Jobs for Group Coordination, Configure Time-Based Retry Limits Deliberately, Queue Jobs, Handle Terminal Failure When Needed, Keep Reservation Time Longer Than Execution Time, Queue and Job Best Practices, Rate Limit External Calls (+2 more)
 
-### Community 44 - "Basic Usage"
+### Community 43 - "Basic Usage"
 Cohesion: 0.20
 Nodes (10): Basic Usage, Common Pitfalls, Dark Mode, Skill, Documentation, Import Syntax, Replaced Utilities, Spacing (+2 more)
 
-### Community 45 - "1 Arsitektur Perangkat Lunak Tingka"
+### Community 44 - "1 Arsitektur Perangkat Lunak Tingka"
 Cohesion: 0.20
 Nodes (10): 1 Arsitektur Perangkat Lunak Tingkat Tinggi High-Level Architecture, 21 Sekuensial 1 Transaksi Kasir POS dengan Pembayaran QRIS  Kamera Bukti, 22 Sekuensial 2 Pencatatan Kas Operasional Harian  Saldo Kas Warung, 23 Sekuensial 3 Pipeline Algoritma FP-Growth Data Mining Keranjang Belanja, 2 Diagram Sekuensial Sequence Diagrams, 3 Pemetaan Direktori  Komponen Kode Component Mapping, Arsitektur Sistem  Diagram Sekuensial, Desain Perangkat Lunak  Alur Interaksi Komponen (+2 more)
 
@@ -328,6 +320,10 @@ Nodes (9): Define Foreign-Key Constraints Deliberately, Design Indexes for Real 
 ### Community 54 - "require-dev"
 Cohesion: 0.22
 Nodes (9): require-dev, fakerphp/faker, laravel/boost, laravel/pail, laravel/pao, laravel/pint, mockery/mockery, nunomaduro/collision (+1 more)
+
+### Community 56 - "Transaction"
+Cohesion: 0.25
+Nodes (5): Transaction, 35 Tabel transactions Header Penjualan POS, 36 Tabel transaction_items Rincian Item Penjualan POS, 37 Tabel transaction_sequences Pengendali Sekuensial Struk, POS Kasir transactionscreate
 
 ### Community 57 - "bootstrap/app.php"
 Cohesion: 0.32
@@ -417,49 +413,45 @@ Nodes (6): Naming, File Layout, Grouping, Naming and Structure, Naming Tests, Te
 Cohesion: 0.33
 Nodes (6): Consistency First, Skill, How to Apply, Rule Index, Testing Best Practices, What to Test
 
-### Community 84 - "healthcheck"
-Cohesion: 0.33
-Nodes (6): healthcheck, interval, retries, start_period, test, timeout
-
-### Community 86 - "Composer"
+### Community 84 - "Composer"
 Cohesion: 0.40
 Nodes (5): Composer, Laravel Application, PHP, php.new Installer, Laravel Boost
 
-### Community 89 - "Data Providers"
+### Community 88 - "Data Providers"
 Cohesion: 0.40
 Nodes (5): Data Providers, Test Data, Each Test Makes Its Own Data, Factories and Test Data, Record Construction
 
-### Community 90 - "autoload"
+### Community 89 - "autoload"
 Cohesion: 0.40
 Nodes (5): autoload, psr-4, App\\, Database\\Factories\\, Database\\Seeders\\
 
-### Community 92 - "docker-compose.yml"
+### Community 91 - "docker-compose.yml"
 Cohesion: 0.40
 Nodes (4): driver, networks, kobana-net, services
 
-### Community 93 - "build"
+### Community 92 - "build"
 Cohesion: 0.60
 Nodes (5): build, context, dockerfile, build, build
 
 ## Knowledge Gaps
-- **484 isolated node(s):** `layouts.app`, `layouts.app`, `layouts.app`, `layouts.app`, `layouts.app` (+479 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 762 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **71 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **486 isolated node(s):** `layouts.app`, `layouts.guest`, `layouts.app`, `layouts.app`, `layouts.app` (+481 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 766 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **74 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Transaction` connect `Transaction` to `ReportController.php`, `format_rupiah()`, `Environment Setup Checklists`, `Cache Event Discovery During Produc`, `helpers.php`, `Docker Compose Service Config`, `Illuminate\Foundation\Testing\TestC`?**
-  _High betweenness centrality (0.042) - this node is a cross-community bridge._
-- **What connects `layouts.app`, `layouts.app`, `layouts.app` to the rest of the system?**
-  _484 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Why does `require` connect `Helpers & Core Domain Models` to `Architecture Best Practices`, `composer.json`?**
+  _High betweenness centrality (0.026) - this node is a cross-community bridge._
+- **What connects `layouts.app`, `layouts.guest`, `layouts.app` to the rest of the system?**
+  _486 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Database Migrations & Schema` be split into smaller, more focused modules?**
   _Cohesion score 0.05737704918032787 - nodes in this community are weakly interconnected._
-- **Why does `User` connect `Auth & User Management` to `ImportDatasetCommand.php`, `Environment Setup Checklists`, `SRS Requirements & RBAC Spec`, `User Model & App Provider`, `Docker Compose Service Config`, `POS Transaction Controller`, `ERD & Database Table Spec`, `ReportTest`, `Auth Login & Password Flow`, `Illuminate\Foundation\Testing\TestC`, `cache.php`?**
-  _High betweenness centrality (0.022) - this node is a cross-community bridge._
+- **Why does `User` connect `Dataset Import Command & Helpers` to `DashboardAnalyticsTest.php`, `ImportDatasetCommand.php`, `Branch`, `SRS Requirements & RBAC Spec`, `System Spec & Acceptance Docs`, `Agent Context & Conventions`, `Docker Compose Service Config`, `POS Transaction Controller`, `ReportTest.php`, `Category Management Controller`, `cache.php`, `Illuminate\Foundation\Testing\Refre`?**
+  _High betweenness centrality (0.025) - this node is a cross-community bridge._
 - **Should `Helpers & Core Domain Models` be split into smaller, more focused modules?**
   _Cohesion score 0.05873015873015873 - nodes in this community are weakly interconnected._
-- **Why does `Readme` connect `Blade Views & UI Conventions` to `Transaction`?**
-  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+- **Why does `Transaction` connect `Transaction` to `format_rupiah()`, `DashboardAnalyticsTest.php`, `TransactionController.php`, `Branch`, `Cache Event Discovery During Produc`, `Core Eloquent Models`, `System Spec & Acceptance Docs`, `ReportTest.php`, `helpers.php`, `POS Transaction Controller`, `Category Management Controller`?**
+  _High betweenness centrality (0.025) - this node is a cross-community bridge._
 - **Should `Architecture Best Practices` be split into smaller, more focused modules?**
   _Cohesion score 0.06818181818181818 - nodes in this community are weakly interconnected._

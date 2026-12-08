@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Branch;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -12,7 +14,7 @@ class BranchController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Branch::withCount(['users', 'transactions']);
+        $query = Branch::with(['users:id,branch_id,name,role'])->withCount(['users', 'transactions']);
 
         if ($request->filled('search')) {
             $search = $request->input('search');
@@ -35,24 +37,28 @@ class BranchController extends Controller
             $suggestedCode = sprintf('KBN%02d', (int) $matches[1] + 1);
         }
 
-        return view('branches.create', compact('suggestedCode'));
+        $users = User::with('branch:id,name')->orderBy('name')->get();
+
+        return view('branches.create', compact('suggestedCode', 'users'));
     }
 
     public function store(Request $request): RedirectResponse
     {
-        Branch::create($this->validatedData($request));
+        $this->saveBranch($request);
 
         return redirect()->route('branches.index')->with('success', 'Cabang baru berhasil ditambahkan!');
     }
 
     public function edit(Branch $branch): View
     {
-        return view('branches.edit', compact('branch'));
+        $users = User::with('branch:id,name')->orderBy('name')->get();
+
+        return view('branches.edit', compact('branch', 'users'));
     }
 
     public function update(Request $request, Branch $branch): RedirectResponse
     {
-        $branch->update($this->validatedData($request, $branch));
+        $this->saveBranch($request, $branch);
 
         return redirect()->route('branches.index')->with('success', 'Data cabang berhasil diperbarui!');
     }
@@ -86,6 +92,8 @@ class BranchController extends Controller
             'address' => ['nullable', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:30'],
             'is_active' => ['nullable', 'boolean'],
+            'user_ids' => ['nullable', 'array'],
+            'user_ids.*' => ['integer', 'exists:users,id'],
         ], [
             'code.required' => 'Kode cabang wajib diisi.',
             'code.unique' => 'Kode cabang sudah digunakan cabang lain.',
@@ -93,11 +101,42 @@ class BranchController extends Controller
         ]);
 
         return [
-            'code' => strtoupper(trim($validated['code'])),
-            'name' => trim($validated['name']),
-            'address' => isset($validated['address']) ? trim($validated['address']) : null,
-            'phone' => isset($validated['phone']) ? trim($validated['phone']) : null,
-            'is_active' => $request->has('is_active'),
+            'branch' => [
+                'code' => strtoupper(trim($validated['code'])),
+                'name' => trim($validated['name']),
+                'address' => isset($validated['address']) ? trim($validated['address']) : null,
+                'phone' => isset($validated['phone']) ? trim($validated['phone']) : null,
+                'is_active' => $request->has('is_active'),
+            ],
+            'user_ids' => array_map('intval', $validated['user_ids'] ?? []),
         ];
+    }
+
+    private function saveBranch(Request $request, ?Branch $branch = null): void
+    {
+        $payload = $this->validatedData($request, $branch);
+
+        DB::transaction(function () use ($request, $branch, $payload) {
+            if ($branch) {
+                $branch->update($payload['branch']);
+            } else {
+                $branch = Branch::create($payload['branch']);
+            }
+
+            if ($request->boolean('sync_users') || $request->has('user_ids')) {
+                $this->syncBranchUsers($branch, $payload['user_ids']);
+            }
+        });
+    }
+
+    private function syncBranchUsers(Branch $branch, array $userIds): void
+    {
+        User::where('branch_id', $branch->id)
+            ->when($userIds !== [], fn ($q) => $q->whereNotIn('id', $userIds))
+            ->update(['branch_id' => null]);
+
+        if ($userIds !== []) {
+            User::whereIn('id', $userIds)->update(['branch_id' => $branch->id]);
+        }
     }
 }
