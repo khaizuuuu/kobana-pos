@@ -19,13 +19,13 @@
     <!-- Filter & Search Bar -->
     <div class="card-body border-bottom bg-light py-3">
         <form method="GET" action="{{ route('menus.index') }}" class="row g-2 align-items-center">
-            <div class="col-md-4">
+            <div class="col-12 col-sm-6 col-lg-4">
                 <div class="input-group input-group-sm">
                     <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
                     <input type="text" name="search" class="form-control" placeholder="Cari nama atau kode menu..." value="{{ request('search') }}">
                 </div>
             </div>
-            <div class="col-md-3">
+            <div class="col-12 col-sm-6 col-lg-3">
                 <select name="category_id" class="form-select form-select-sm">
                     <option value="">Semua Kategori</option>
                     @foreach($categories as $cat)
@@ -35,14 +35,14 @@
                     @endforeach
                 </select>
             </div>
-            <div class="col-md-2">
+            <div class="col-12 col-sm-6 col-lg-2">
                 <select name="status" class="form-select form-select-sm">
                     <option value="">Semua Status</option>
                     <option value="1" {{ request('status') === '1' ? 'selected' : '' }}>Aktif</option>
                     <option value="0" {{ request('status') === '0' ? 'selected' : '' }}>Nonaktif</option>
                 </select>
             </div>
-            <div class="col-md-3 d-flex gap-2">
+            <div class="col-12 col-sm-6 col-lg-3 d-flex gap-2">
                 <select name="sort_by" class="form-select form-select-sm">
                     <option value="code" {{ request('sort_by') === 'code' ? 'selected' : '' }}>Urut Kode</option>
                     <option value="name" {{ request('sort_by') === 'name' ? 'selected' : '' }}>Urut Nama</option>

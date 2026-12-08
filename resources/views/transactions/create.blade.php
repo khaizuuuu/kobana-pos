@@ -4,24 +4,24 @@
 @section('page-title', 'Kasir & Input Transaksi Baru')
 
 @section('content')
-<form id="transaction-form" method="POST" action="{{ route('transactions.store') }}" enctype="multipart/form-data">
+<form id="transaction-form" method="POST" action="{{ route('transactions.store') }}" enctype="multipart/form-data" class="pb-5 pb-lg-0">
     @csrf
     <input type="hidden" name="cart" id="cart-input" value="[]" />
 
     <!-- Bar Informasi Cabang & Kasir -->
     <div class="card shadow-sm mb-4 border-start border-4 border-danger">
         <div class="card-body py-2 px-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
-            <div class="d-flex align-items-center gap-2">
-                <span class="badge bg-danger p-2"><i class="bi bi-shop fs-6"></i></span>
-                <div>
+            <div class="d-flex align-items-center gap-2 flex-grow-1 min-w-0">
+                <span class="badge bg-danger p-2 flex-shrink-0"><i class="bi bi-shop fs-6"></i></span>
+                <div class="flex-grow-1 min-w-0">
                     @if($userBranch)
                         <div class="fw-bold text-dark fs-6">{{ $userBranch->name }}</div>
-                        <small class="text-muted"><i class="bi bi-geo-alt me-1"></i>{{ $userBranch->address }}</small>
+                        <small class="text-muted d-block"><i class="bi bi-geo-alt me-1"></i>{{ $userBranch->address }}</small>
                         <input type="hidden" name="branch_id" value="{{ $userBranch->id }}">
                     @else
-                        <div class="d-flex align-items-center gap-2">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
                             <label for="branch_select" class="fw-bold text-dark small mb-0 text-nowrap">Pilih Cabang:</label>
-                            <select name="branch_id" id="branch_select" class="form-select form-select-sm" style="min-width: 220px;" required>
+                            <select name="branch_id" id="branch_select" class="form-select form-select-sm flex-grow-1" style="max-width: 280px;" required>
                                 @foreach($branches as $b)
                                     <option value="{{ $b->id }}">{{ $b->name }} ({{ $b->code }})</option>
                                 @endforeach
@@ -73,10 +73,10 @@
                                         </td>
                                         <td class="fw-bold text-success">@rupiah($menu->price)</td>
                                         <td>
-                                            <input type="number" class="form-control form-control-sm text-center item-qty" value="1" min="1" max="999">
+                                            <input type="number" class="form-control form-control-sm text-center item-qty" style="min-width: 64px;" value="1" min="1" max="999">
                                         </td>
                                         <td>
-                                            <input type="number" class="form-control form-control-sm text-end item-discount" value="0" min="0" step="500" placeholder="Rp">
+                                            <input type="number" class="form-control form-control-sm text-end item-discount" style="min-width: 84px;" value="0" min="0" step="500" placeholder="Rp">
                                         </td>
                                         <td class="text-end">
                                             <button type="button" class="btn btn-sm btn-primary btn-add-item">

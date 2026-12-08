@@ -16,13 +16,13 @@
 
     <div class="card-body border-bottom bg-light py-3">
         <form method="GET" action="{{ route('users.index') }}" class="row g-2">
-            <div class="col-md-3">
+            <div class="col-12 col-sm-6 col-lg-3">
                 <div class="input-group input-group-sm">
                     <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
                     <input type="text" name="search" class="form-control" placeholder="Cari nama atau email..." value="{{ request('search') }}">
                 </div>
             </div>
-            <div class="col-md-2">
+            <div class="col-12 col-sm-6 col-lg-2">
                 <select name="role" class="form-select form-select-sm">
                     <option value="">Semua Peran (Role)</option>
                     <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Admin</option>
@@ -30,7 +30,7 @@
                     <option value="owner" {{ request('role') === 'owner' ? 'selected' : '' }}>Owner</option>
                 </select>
             </div>
-            <div class="col-md-3">
+            <div class="col-12 col-sm-6 col-lg-3">
                 <select name="branch_id" class="form-select form-select-sm">
                     <option value="">Semua Cabang</option>
                     @foreach($branches as $b)
@@ -40,14 +40,14 @@
                     @endforeach
                 </select>
             </div>
-            <div class="col-md-2">
+            <div class="col-12 col-sm-6 col-lg-2">
                 <select name="status" class="form-select form-select-sm">
                     <option value="">Semua Status</option>
                     <option value="1" {{ request('status') === '1' ? 'selected' : '' }}>Aktif</option>
                     <option value="0" {{ request('status') === '0' ? 'selected' : '' }}>Nonaktif</option>
                 </select>
             </div>
-            <div class="col-md-2 d-flex gap-1">
+            <div class="col-12 col-lg-2 d-flex gap-1">
                 <button type="submit" class="btn btn-secondary btn-sm flex-fill">Filter</button>
                 @if(request()->hasAny(['search', 'role', 'branch_id', 'status']))
                     <a href="{{ route('users.index') }}" class="btn btn-outline-secondary btn-sm" title="Reset Filter"><i class="bi bi-arrow-counterclockwise"></i></a>

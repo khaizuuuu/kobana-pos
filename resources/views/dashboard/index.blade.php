@@ -8,21 +8,21 @@
 {{-- â”€â”€â”€ Filter Rentang Tanggal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ --}}
 <form method="GET" action="{{ route('dashboard') }}" class="card shadow-sm mb-4 p-3">
     <div class="row g-2 align-items-end">
-        <div class="col-md-3 col-sm-6">
+        <div class="col-12 col-sm-6 col-lg-3">
             <label class="form-label fw-semibold small mb-1">Dari Tanggal</label>
             <input type="date" name="date_from" class="form-control form-control-sm"
                    value="{{ $dateFrom->toDateString() }}">
         </div>
-        <div class="col-md-3 col-sm-6">
+        <div class="col-12 col-sm-6 col-lg-3">
             <label class="form-label fw-semibold small mb-1">Sampai Tanggal</label>
             <input type="date" name="date_to" class="form-control form-control-sm"
                    value="{{ $dateTo->toDateString() }}">
         </div>
-        <div class="col-md-4 col-sm-6">
+        <div class="col-12 col-sm-6 col-lg-4">
             <label class="form-label fw-semibold small mb-1">Filter Cabang</label>
             @if(auth()->user()->isKasir() && auth()->user()->branch_id)
-                <div class="form-control form-control-sm bg-light text-muted d-flex align-items-center">
-                    <i class="bi bi-geo-alt-fill text-danger me-1"></i> {{ auth()->user()->branch?->name }} (Cabang Anda)
+                <div class="form-control form-control-sm bg-light text-muted d-flex align-items-center text-truncate">
+                    <i class="bi bi-geo-alt-fill text-danger me-1 flex-shrink-0"></i> <span class="text-truncate">{{ auth()->user()->branch?->name }} (Cabang Anda)</span>
                 </div>
             @else
                 <select name="branch_id" class="form-select form-select-sm">
@@ -35,7 +35,7 @@
                 </select>
             @endif
         </div>
-        <div class="col-md-2 col-sm-6 d-flex gap-2">
+        <div class="col-12 col-sm-6 col-lg-2 d-flex gap-2">
             <button type="submit" class="btn btn-primary btn-sm flex-grow-1">
                 <i class="bi bi-funnel me-1"></i>Terapkan
             </button>
@@ -173,7 +173,7 @@
 
 {{-- Ringkasan Kas & Belanja Warung --}}
 <div class="row g-3 mb-4">
-    <div class="col-md-6">
+    <div class="col-12 col-md-6">
         <div class="card shadow-sm h-100 p-3 border-start border-danger border-4">
             <div class="d-flex justify-content-between align-items-center mb-1">
                 <span class="badge bg-danger bg-opacity-10 text-danger fw-bold px-2 py-1">
@@ -185,7 +185,7 @@
             <small class="text-muted">Belanja harian (Beras, gas, minyak, kantong, sabun, dll)</small>
         </div>
     </div>
-    <div class="col-md-6">
+    <div class="col-12 col-md-6">
         <div class="card shadow-sm h-100 p-3 border-start border-success border-4">
             <div class="d-flex justify-content-between align-items-center mb-1">
                 <span class="badge bg-success bg-opacity-10 text-success fw-bold px-2 py-1">
@@ -207,7 +207,7 @@
         </h6>
         <p class="text-muted small mb-0">Total penerimaan omzet dan frekuensi transaksi berdasarkan metode pembayaran pada periode yang dipilih.</p>
     </div>
-    <div class="col-md-4">
+    <div class="col-12 col-md-4">
         <div class="card shadow-sm h-100 p-3 border-top border-success border-4">
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="badge bg-success bg-opacity-10 text-success fw-bold px-2 py-1">
@@ -221,7 +221,7 @@
             </div>
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-12 col-md-4">
         <div class="card shadow-sm h-100 p-3 border-top border-primary border-4">
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="badge bg-primary bg-opacity-10 text-primary fw-bold px-2 py-1">
@@ -235,7 +235,7 @@
             </div>
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-12 col-md-4">
         <div class="card shadow-sm h-100 p-3 border-top border-info border-4">
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="badge bg-info bg-opacity-10 text-dark fw-bold px-2 py-1">

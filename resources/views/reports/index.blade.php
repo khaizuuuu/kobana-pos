@@ -8,17 +8,17 @@
 {{-- ─── Filter ─────────────────────────────────────────────────────────── --}}
 <form method="GET" action="{{ route('reports.index') }}" class="card shadow-sm mb-4 p-3">
     <div class="row g-2 align-items-end">
-        <div class="col-md-2 col-sm-6">
+        <div class="col-12 col-sm-6 col-lg-2">
             <label class="form-label fw-semibold small mb-1">Dari Tanggal</label>
             <input type="date" name="date_from" class="form-control form-control-sm"
                    value="{{ $dateFrom->toDateString() }}">
         </div>
-        <div class="col-md-2 col-sm-6">
+        <div class="col-12 col-sm-6 col-lg-2">
             <label class="form-label fw-semibold small mb-1">Sampai Tanggal</label>
             <input type="date" name="date_to" class="form-control form-control-sm"
                    value="{{ $dateTo->toDateString() }}">
         </div>
-        <div class="col-md-2 col-sm-6">
+        <div class="col-12 col-sm-6 col-lg-2">
             <label class="form-label fw-semibold small mb-1">Cabang</label>
             <select name="branch_id" class="form-select form-select-sm">
                 <option value="">Semua Cabang</option>
@@ -29,7 +29,7 @@
                 @endforeach
             </select>
         </div>
-        <div class="col-md-2 col-sm-6">
+        <div class="col-12 col-sm-6 col-lg-2">
             <label class="form-label fw-semibold small mb-1">Metode Bayar</label>
             <select name="payment_method" class="form-select form-select-sm">
                 <option value="">Semua Metode</option>
@@ -38,7 +38,7 @@
                 <option value="transfer" {{ $paymentMethod === 'transfer' ? 'selected' : '' }}>Transfer Bank</option>
             </select>
         </div>
-        <div class="col-md-2 col-sm-6">
+        <div class="col-12 col-sm-6 col-lg-2">
             <label class="form-label fw-semibold small mb-1">Kategori</label>
             <select name="category_id" class="form-select form-select-sm">
                 <option value="">Semua Kategori</option>
@@ -49,7 +49,7 @@
                 @endforeach
             </select>
         </div>
-        <div class="col-md-2 col-sm-6 d-flex gap-2">
+        <div class="col-12 col-sm-6 col-lg-2 d-flex gap-2">
             <button type="submit" class="btn btn-primary btn-sm flex-grow-1">
                 <i class="bi bi-funnel me-1"></i>Filter
             </button>

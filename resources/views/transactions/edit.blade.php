@@ -12,11 +12,11 @@
     <!-- Bar Informasi Cabang & Kasir -->
     <div class="card shadow-sm mb-4 border-start border-4 border-danger">
         <div class="card-body py-2 px-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
-            <div class="d-flex align-items-center gap-2">
-                <span class="badge bg-danger p-2"><i class="bi bi-shop fs-6"></i></span>
-                <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 flex-grow-1 min-w-0">
+                <span class="badge bg-danger p-2 flex-shrink-0"><i class="bi bi-shop fs-6"></i></span>
+                <div class="d-flex flex-wrap align-items-center gap-2 flex-grow-1 min-w-0">
                     <label for="branch_select" class="fw-bold text-dark small mb-0 text-nowrap">Cabang Transaksi:</label>
-                    <select name="branch_id" id="branch_select" class="form-select form-select-sm" style="min-width: 220px;">
+                    <select name="branch_id" id="branch_select" class="form-select form-select-sm flex-grow-1" style="max-width: 280px;">
                         <option value="">-- Tanpa Cabang (Pusat / Global) --</option>
                         @foreach($branches as $b)
                             <option value="{{ $b->id }}" {{ old('branch_id', $transaction->branch_id) == $b->id ? 'selected' : '' }}>
@@ -36,11 +36,11 @@
         <!-- Daftar Menu -->
         <div class="col-lg-7">
             <div class="card shadow-sm h-100">
-                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <div class="card-header bg-white py-3 d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2">
                     <h6 class="m-0 fw-bold text-dark d-flex align-items-center gap-2">
                         <i class="bi bi-cup-hot-fill text-danger"></i> Pilih Menu
                     </h6>
-                    <div class="input-group input-group-sm" style="max-width: 240px;">
+                    <div class="input-group input-group-sm w-100" style="max-width: 250px;">
                         <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
                         <input type="text" id="menu-search" class="form-control" placeholder="Cari nama/kode menu...">
                     </div>
@@ -69,10 +69,10 @@
                                         </td>
                                         <td class="fw-bold text-success">@rupiah($menu->price)</td>
                                         <td>
-                                            <input type="number" class="form-control form-control-sm text-center item-qty" value="1" min="1" max="999">
+                                            <input type="number" class="form-control form-control-sm text-center item-qty" style="min-width: 64px;" value="1" min="1" max="999">
                                         </td>
                                         <td>
-                                            <input type="number" class="form-control form-control-sm text-end item-discount" value="0" min="0" step="500" placeholder="Rp">
+                                            <input type="number" class="form-control form-control-sm text-end item-discount" style="min-width: 84px;" value="0" min="0" step="500" placeholder="Rp">
                                         </td>
                                         <td class="text-end">
                                             <button type="button" class="btn btn-sm btn-primary btn-add-item">
@@ -97,7 +97,7 @@
         <!-- Keranjang Belanja -->
         <div class="col-lg-5">
             <div class="card shadow-sm h-100">
-                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <h6 class="m-0 fw-bold text-dark d-flex align-items-center gap-2">
                         <i class="bi bi-cart3 text-primary"></i> Keranjang Transaksi (Edit)
                     </h6>

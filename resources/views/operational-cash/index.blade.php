@@ -6,7 +6,7 @@
 @section('content')
 {{-- ─── Kartu Ringkasan ──────────────────────────────────────────────── --}}
 <div class="row g-3 mb-4">
-    <div class="col-md-4">
+    <div class="col-12 col-md-4">
         <div class="card shadow-sm h-100 p-3 border-start border-danger border-4">
             <div class="d-flex align-items-center gap-3">
                 <div class="rounded-3 bg-danger bg-opacity-10 p-2 text-danger">
@@ -20,7 +20,7 @@
             </div>
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-12 col-md-4">
         <div class="card shadow-sm h-100 p-3 border-start border-success border-4">
             <div class="d-flex align-items-center gap-3">
                 <div class="rounded-3 bg-success bg-opacity-10 p-2 text-success">
@@ -34,7 +34,7 @@
             </div>
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-12 col-md-4">
         <div class="card shadow-sm h-100 p-3 border-start border-primary border-4">
             <div class="d-flex align-items-center gap-3">
                 <div class="rounded-3 bg-primary bg-opacity-10 p-2 text-primary">
@@ -81,15 +81,15 @@
     {{-- ─── Filter Bar ─────────────────────────────────────────────────────── --}}
     <div class="card-body border-bottom bg-light py-3">
         <form method="GET" action="{{ route('operational-cash.index') }}" class="row g-2 align-items-end">
-            <div class="col-md-2 col-sm-6">
+            <div class="col-12 col-sm-6 col-lg-2">
                 <label class="form-label small fw-semibold mb-1">Dari Tanggal</label>
                 <input type="date" name="date_from" class="form-control form-control-sm" value="{{ $dateFrom->toDateString() }}">
             </div>
-            <div class="col-md-2 col-sm-6">
+            <div class="col-12 col-sm-6 col-lg-2">
                 <label class="form-label small fw-semibold mb-1">Sampai Tanggal</label>
                 <input type="date" name="date_to" class="form-control form-control-sm" value="{{ $dateTo->toDateString() }}">
             </div>
-            <div class="col-md-2 col-sm-6">
+            <div class="col-12 col-sm-6 col-lg-2">
                 <label class="form-label small fw-semibold mb-1">Jenis Kas</label>
                 <select name="type" class="form-select form-select-sm">
                     <option value="">Semua Jenis</option>
@@ -97,7 +97,7 @@
                     <option value="tabungan" {{ $type === 'tabungan' ? 'selected' : '' }}>Tabungan / Setoran (Masuk)</option>
                 </select>
             </div>
-            <div class="col-md-2 col-sm-6">
+            <div class="col-12 col-sm-6 col-lg-2">
                 <label class="form-label small fw-semibold mb-1">Cabang</label>
                 @if(auth()->user()->isKasir() && auth()->user()->branch_id)
                     <div class="form-control form-control-sm bg-light text-muted text-truncate">
@@ -114,11 +114,11 @@
                     </select>
                 @endif
             </div>
-            <div class="col-md-2 col-sm-6">
+            <div class="col-12 col-sm-6 col-lg-2">
                 <label class="form-label small fw-semibold mb-1">Cari Keperluan</label>
                 <input type="text" name="search" class="form-control form-control-sm" placeholder="Beras, gas, kantong..." value="{{ $search }}">
             </div>
-            <div class="col-md-2 col-sm-6 d-flex gap-1">
+            <div class="col-12 col-sm-6 col-lg-2 d-flex gap-1">
                 <button type="submit" class="btn btn-secondary btn-sm flex-fill">
                     <i class="bi bi-filter"></i> Filter
                 </button>

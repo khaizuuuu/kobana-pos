@@ -10,6 +10,10 @@
     --kobana-bg: #f4f6f9;
 }
 
+html, body {
+    overflow-x: hidden;
+}
+
 body {
     background-color: var(--kobana-bg);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif;
@@ -276,12 +280,15 @@ body {
 .chart-container, .chart-wrapper {
     position: relative;
     width: 100%;
-    min-height: 240px;
-    max-height: 380px;
+    min-height: 220px;
 }
-@media (max-width: 576px) {
-    .chart-container, .chart-wrapper {
-        min-height: 200px;
+@media (max-width: 767.98px) {
+    .table th, .table td {
+        font-size: 0.85rem;
+    }
+    .card-header.d-flex {
+        flex-wrap: wrap;
+        gap: 0.5rem;
     }
 }
 

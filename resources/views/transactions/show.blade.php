@@ -6,6 +6,7 @@
 @push('styles')
 <style>
     .receipt-card {
+        width: 100%;
         max-width: 340px;
         border: 1px solid #d1d5db !important;
         border-radius: 12px !important;
@@ -28,7 +29,7 @@
 <div class="row g-4">
     <div class="col-lg-8 d-print-none">
         <div class="card shadow-sm mb-4">
-            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <h6 class="m-0 fw-bold text-dark d-flex align-items-center gap-2">
                     <i class="bi bi-receipt-cutoff text-danger"></i> Rincian Nota Transaksi
                 </h6>
@@ -159,7 +160,7 @@
                 </div>
             </div>
 
-            <div class="card-footer bg-white py-3 d-flex justify-content-between">
+            <div class="card-footer bg-white py-3 d-flex flex-wrap justify-content-between gap-2">
                 <a href="{{ route('transactions.index') }}" class="btn btn-outline-secondary btn-sm">
                     <i class="bi bi-arrow-left me-1"></i> Kembali ke Riwayat
                 </a>
