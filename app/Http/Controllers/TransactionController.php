@@ -115,46 +115,7 @@ class TransactionController extends Controller
                 'created_by' => $request->user()->id,
             ]);
 
-            $totalItems = 0;
-            $totalAmount = 0;
-
-            foreach ($cart as $item) {
-                $menu = Menu::where('id', $item['menu_id'])->where('is_active', true)->firstOrFail();
-                $qty = (int) $item['qty'];
-                $price = $menu->price; // enforce server price
-                $discount = isset($item['discount']) ? (int) $item['discount'] : 0;
-                $subtotal = ($price * $qty) - $discount;
-                if ($discount > $price * $qty) {
-                    $discount = $price * $qty; // cap discount
-                    $subtotal = 0;
-                }
-                TransactionItem::create([
-                    'transaction_id' => $transaction->id,
-                    'menu_id' => $menu->id,
-                    'qty' => $qty,
-                    'price' => $price,
-                    'discount' => $discount,
-                    'subtotal' => $subtotal,
-                ]);
-                $totalItems += $qty;
-                $totalAmount += $subtotal;
-            }
-
-            // Calculate cash received and change amount
-            if ($paymentMethod === 'cash') {
-                $cashAmount = $inputCash > 0 ? $inputCash : $totalAmount;
-                $changeAmount = max(0, $cashAmount - $totalAmount);
-            } else {
-                $cashAmount = $totalAmount;
-                $changeAmount = 0;
-            }
-
-            $transaction->update([
-                'total_items' => $totalItems,
-                'total_amount' => $totalAmount,
-                'cash_amount' => $cashAmount,
-                'change_amount' => $changeAmount,
-            ]);
+            $this->syncItemsAndTotals($transaction, $cart, $paymentMethod, $inputCash);
         });
 
         return redirect()->route('transactions.show', $transaction)
@@ -273,46 +234,9 @@ class TransactionController extends Controller
             // Delete existing items
             $transaction->items()->delete();
 
-            $totalItems = 0;
-            $totalAmount = 0;
-
-            foreach ($cart as $item) {
-                $menu = Menu::where('id', $item['menu_id'])->where('is_active', true)->firstOrFail();
-                $qty = (int) $item['qty'];
-                $price = $menu->price;
-                $discount = isset($item['discount']) ? (int) $item['discount'] : 0;
-                $subtotal = ($price * $qty) - $discount;
-                if ($discount > $price * $qty) {
-                    $discount = $price * $qty;
-                    $subtotal = 0;
-                }
-                TransactionItem::create([
-                    'transaction_id' => $transaction->id,
-                    'menu_id' => $menu->id,
-                    'qty' => $qty,
-                    'price' => $price,
-                    'discount' => $discount,
-                    'subtotal' => $subtotal,
-                ]);
-                $totalItems += $qty;
-                $totalAmount += $subtotal;
-            }
-
-            if ($paymentMethod === 'cash') {
-                $cashAmount = $inputCash > 0 ? $inputCash : $totalAmount;
-                $changeAmount = max(0, $cashAmount - $totalAmount);
-            } else {
-                $cashAmount = $totalAmount;
-                $changeAmount = 0;
-            }
-
-            $transaction->update([
-                'total_items' => $totalItems,
-                'total_amount' => $totalAmount,
+            $this->syncItemsAndTotals($transaction, $cart, $paymentMethod, $inputCash, [
                 'branch_id' => $branchId,
                 'payment_method' => $paymentMethod,
-                'cash_amount' => $cashAmount,
-                'change_amount' => $changeAmount,
                 'payment_note' => $paymentNote,
                 'payment_proof' => $paymentProof,
             ]);
@@ -358,6 +282,52 @@ class TransactionController extends Controller
 
         return redirect()->route('transactions.index')
             ->with('success', 'Semua riwayat transaksi dan total terjual di Master Menu berhasil dihapus.');
+    }
+
+    /**
+     * Persist cart line items and update transaction totals/cash amounts.
+     */
+    protected function syncItemsAndTotals(Transaction $transaction, array $cart, string $paymentMethod, int $inputCash, array $extraFields = []): void
+    {
+        $totalItems = 0;
+        $totalAmount = 0;
+
+        foreach ($cart as $item) {
+            $menu = Menu::where('id', $item['menu_id'])->where('is_active', true)->firstOrFail();
+            $qty = (int) $item['qty'];
+            $price = $menu->price; // enforce server price
+            $discount = isset($item['discount']) ? (int) $item['discount'] : 0;
+            $subtotal = ($price * $qty) - $discount;
+            if ($discount > $price * $qty) {
+                $discount = $price * $qty; // cap discount
+                $subtotal = 0;
+            }
+            TransactionItem::create([
+                'transaction_id' => $transaction->id,
+                'menu_id' => $menu->id,
+                'qty' => $qty,
+                'price' => $price,
+                'discount' => $discount,
+                'subtotal' => $subtotal,
+            ]);
+            $totalItems += $qty;
+            $totalAmount += $subtotal;
+        }
+
+        if ($paymentMethod === 'cash') {
+            $cashAmount = $inputCash > 0 ? $inputCash : $totalAmount;
+            $changeAmount = max(0, $cashAmount - $totalAmount);
+        } else {
+            $cashAmount = $totalAmount;
+            $changeAmount = 0;
+        }
+
+        $transaction->update(array_merge([
+            'total_items' => $totalItems,
+            'total_amount' => $totalAmount,
+            'cash_amount' => $cashAmount,
+            'change_amount' => $changeAmount,
+        ], $extraFields));
     }
 
     /**
