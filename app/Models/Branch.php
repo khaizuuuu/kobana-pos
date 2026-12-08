@@ -34,4 +34,9 @@ class Branch extends Model
     {
         return $this->hasMany(Transaction::class);
     }
+
+    public function operationalCashes(): HasMany
+    {
+        return $this->hasMany(OperationalCash::class);
+    }
 }

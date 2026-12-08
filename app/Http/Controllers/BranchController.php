@@ -66,6 +66,18 @@ class BranchController extends Controller
         return redirect()->route('branches.index')->with('success', "Cabang {$branch->name} berhasil {$statusText}!");
     }
 
+    public function destroy(Branch $branch): RedirectResponse
+    {
+        if ($branch->users()->exists() || $branch->transactions()->exists() || $branch->operationalCashes()->exists()) {
+            return back()->with('error', "Cabang {$branch->name} tidak dapat dihapus karena masih memiliki data pengguna, transaksi, atau kas terkait. Gunakan tombol Nonaktifkan jika cabang sudah tidak beroperasi.");
+        }
+
+        $name = $branch->name;
+        $branch->delete();
+
+        return redirect()->route('branches.index')->with('success', "Cabang {$name} berhasil dihapus!");
+    }
+
     private function validatedData(Request $request, ?Branch $branch = null): array
     {
         $validated = $request->validate([

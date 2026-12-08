@@ -209,4 +209,46 @@ class OperationalCashTest extends TestCase
 
         $this->assertDatabaseCount('operational_cashes', 0);
     }
+
+    public function test_split_belanja_harian_and_tabungan_pages_filter_and_clear_by_type(): void
+    {
+        OperationalCash::create([
+            'date'      => now()->toDateString(),
+            'branch_id' => $this->branch1->id,
+            'user_id'   => $this->kasir1->id,
+            'type'      => 'pengeluaran',
+            'name'      => 'Beli Minyak Kemasan',
+            'amount'    => 35000,
+        ]);
+
+        OperationalCash::create([
+            'date'      => now()->toDateString(),
+            'branch_id' => $this->branch1->id,
+            'user_id'   => $this->kasir1->id,
+            'type'      => 'tabungan',
+            'name'      => 'Setoran Malam Brankas',
+            'amount'    => 500000,
+        ]);
+
+        $this->actingAs($this->kasir1)->get(route('belanja-harian.index'))
+            ->assertOk()
+            ->assertSee('Beli Minyak Kemasan')
+            ->assertDontSee('Setoran Malam Brankas');
+
+        $this->actingAs($this->kasir1)->get(route('tabungan.index'))
+            ->assertOk()
+            ->assertSee('Setoran Malam Brankas')
+            ->assertDontSee('Beli Minyak Kemasan');
+
+        $this->actingAs($this->kasir1)->get(route('belanja-harian.create'))->assertOk()->assertSee('Belanja Harian');
+        $this->actingAs($this->kasir1)->get(route('tabungan.create'))->assertOk()->assertSee('Tabungan');
+
+        $this->actingAs($this->admin)->delete(route('operational-cash.destroy-all'), [
+            'type' => 'pengeluaran',
+            'redirect_to' => 'belanja-harian.index',
+        ])->assertRedirect(route('belanja-harian.index'));
+
+        $this->assertDatabaseMissing('operational_cashes', ['type' => 'pengeluaran']);
+        $this->assertDatabaseHas('operational_cashes', ['type' => 'tabungan', 'name' => 'Setoran Malam Brankas']);
+    }
 }

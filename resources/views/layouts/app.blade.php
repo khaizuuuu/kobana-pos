@@ -27,63 +27,7 @@
             </div>
             
             <div class="sidebar-menu">
-                <div class="sidebar-heading">Utama</div>
-                <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard*') ? 'active' : '' }}">
-                    <i class="bi bi-grid-1x2-fill"></i>
-                    <span>Dashboard</span>
-                </a>
-
-                <div class="sidebar-heading">Transaksi</div>
-                @if(in_array(auth()->user()?->role, ['admin', 'kasir']))
-                <a href="{{ route('transactions.create') }}" class="nav-link {{ request()->routeIs('transactions.create') ? 'active' : '' }}">
-                    <i class="bi bi-cart-plus-fill"></i>
-                    <span>Kasir / Input Transaksi</span>
-                </a>
-                @endif
-                <a href="{{ route('transactions.index') }}" class="nav-link {{ request()->routeIs('transactions.index') || request()->routeIs('transactions.show') || request()->routeIs('transactions.edit') ? 'active' : '' }}">
-                    <i class="bi bi-receipt"></i>
-                    <span>Riwayat Transaksi</span>
-                </a>
-                <a href="{{ route('operational-cash.index') }}" class="nav-link {{ request()->routeIs('operational-cash.*') ? 'active' : '' }}">
-                    <i class="bi bi-wallet2"></i>
-                    <span>Kas & Belanja Harian</span>
-                </a>
-
-                <div class="sidebar-heading">Master Data</div>
-                <a href="{{ route('menus.index') }}" class="nav-link {{ request()->routeIs('menus.*') ? 'active' : '' }}">
-                    <i class="bi bi-cup-hot-fill"></i>
-                    <span>Master Menu</span>
-                </a>
-                <a href="{{ route('categories.index') }}" class="nav-link {{ request()->routeIs('categories.*') ? 'active' : '' }}">
-                    <i class="bi bi-tags-fill"></i>
-                    <span>Master Kategori</span>
-                </a>
-                @if(in_array(auth()->user()?->role, ['admin', 'owner']))
-                <a href="{{ route('branches.index') }}" class="nav-link {{ request()->routeIs('branches.*') ? 'active' : '' }}">
-                    <i class="bi bi-shop"></i>
-                    <span>Manajemen Cabang</span>
-                </a>
-                @endif
-
-                @if(in_array(auth()->user()?->role, ['admin', 'owner']))
-                <div class="sidebar-heading">Laporan & Data</div>
-                <a href="{{ route('reports.index') }}" class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}">
-                    <i class="bi bi-file-earmark-bar-graph-fill"></i>
-                    <span>Laporan Penjualan</span>
-                </a>
-                @endif
-
-                @if(auth()->user()?->role === 'admin')
-                <a href="{{ route('imports.index') }}" class="nav-link {{ request()->routeIs('imports.*') ? 'active' : '' }}">
-                    <i class="bi bi-cloud-arrow-up-fill"></i>
-                    <span>Impor Dataset</span>
-                </a>
-                <div class="sidebar-heading">Sistem</div>
-                <a href="{{ route('users.index') }}" class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}">
-                    <i class="bi bi-people-fill"></i>
-                    <span>Manajemen User</span>
-                </a>
-                @endif
+                @include('partials.sidebar-links')
             </div>
         </div>
 
@@ -96,53 +40,7 @@
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
             </div>
             <div class="offcanvas-body sidebar-menu p-2">
-                <div class="sidebar-heading">Utama</div>
-                <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard*') ? 'active' : '' }}">
-                    <i class="bi bi-grid-1x2-fill"></i> Dashboard
-                </a>
-
-                <div class="sidebar-heading">Transaksi</div>
-                @if(in_array(auth()->user()?->role, ['admin', 'kasir']))
-                <a href="{{ route('transactions.create') }}" class="nav-link {{ request()->routeIs('transactions.create') ? 'active' : '' }}">
-                    <i class="bi bi-cart-plus-fill"></i> Kasir / Input
-                </a>
-                @endif
-                <a href="{{ route('transactions.index') }}" class="nav-link {{ request()->routeIs('transactions.index') ? 'active' : '' }}">
-                    <i class="bi bi-receipt"></i> Riwayat Transaksi
-                </a>
-                <a href="{{ route('operational-cash.index') }}" class="nav-link {{ request()->routeIs('operational-cash.*') ? 'active' : '' }}">
-                    <i class="bi bi-wallet2"></i> Kas & Belanja Harian
-                </a>
-
-                <div class="sidebar-heading">Master Data</div>
-                <a href="{{ route('menus.index') }}" class="nav-link {{ request()->routeIs('menus.*') ? 'active' : '' }}">
-                    <i class="bi bi-cup-hot-fill"></i> Master Menu
-                </a>
-                <a href="{{ route('categories.index') }}" class="nav-link {{ request()->routeIs('categories.*') ? 'active' : '' }}">
-                    <i class="bi bi-tags-fill"></i> Master Kategori
-                </a>
-                @if(in_array(auth()->user()?->role, ['admin', 'owner']))
-                <a href="{{ route('branches.index') }}" class="nav-link {{ request()->routeIs('branches.*') ? 'active' : '' }}">
-                    <i class="bi bi-shop"></i> Manajemen Cabang
-                </a>
-                @endif
-
-                @if(in_array(auth()->user()?->role, ['admin', 'owner']))
-                <div class="sidebar-heading">Laporan & Data</div>
-                <a href="{{ route('reports.index') }}" class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}">
-                    <i class="bi bi-file-earmark-bar-graph-fill"></i> Laporan Penjualan
-                </a>
-                @endif
-
-                @if(auth()->user()?->role === 'admin')
-                <a href="{{ route('imports.index') }}" class="nav-link {{ request()->routeIs('imports.*') ? 'active' : '' }}">
-                    <i class="bi bi-cloud-arrow-up-fill"></i> Impor Dataset
-                </a>
-                <div class="sidebar-heading">Sistem</div>
-                <a href="{{ route('users.index') }}" class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}">
-                    <i class="bi bi-people-fill"></i> Manajemen User
-                </a>
-                @endif
+                @include('partials.sidebar-links')
             </div>
         </div>
 

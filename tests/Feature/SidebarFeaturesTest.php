@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Branch;
 use App\Models\Category;
-use App\Models\FpAnalysis;
 use App\Models\Menu;
 use App\Models\Transaction;
 use App\Models\TransactionItem;
@@ -29,8 +28,6 @@ class SidebarFeaturesTest extends TestCase
     private Menu $menu;
 
     private Transaction $transaction;
-
-    private FpAnalysis $analysis;
 
     protected function setUp(): void
     {
@@ -67,17 +64,6 @@ class SidebarFeaturesTest extends TestCase
             'price' => 20000,
             'discount' => 0,
             'subtotal' => 40000,
-        ]);
-
-        $this->analysis = FpAnalysis::create([
-            'name' => 'Analisis Uji Sidebar',
-            'date_from' => now()->subDays(7)->toDateString(),
-            'date_to' => now()->toDateString(),
-            'min_support' => 0.05,
-            'min_confidence' => 0.5,
-            'status' => 'done',
-            'total_transactions' => 1,
-            'created_by' => $this->admin->id,
         ]);
     }
 

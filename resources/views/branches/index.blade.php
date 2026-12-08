@@ -87,6 +87,17 @@
                                             <i class="bi {{ $branch->is_active ? 'bi-eye-slash-fill' : 'bi-eye-fill' }}"></i>
                                         </button>
                                     </form>
+                                    <form action="{{ route('branches.destroy', $branch) }}" method="POST" class="d-inline">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-outline-danger btn-delete"
+                                                title="Hapus Cabang"
+                                                data-confirm-delete
+                                                data-confirm-title="Hapus Cabang"
+                                                data-confirm-message="Yakin ingin menghapus cabang {{ $branch->name }}?">
+                                            <i class="bi bi-trash-fill"></i>
+                                        </button>
+                                    </form>
                                 </div>
                             </td>
                         </tr>

@@ -179,7 +179,7 @@
                 <span class="badge bg-danger bg-opacity-10 text-danger fw-bold px-2 py-1">
                     <i class="bi bi-cart-dash-fill me-1"></i> Total Belanja Operasional Warung
                 </span>
-                <a href="{{ route('operational-cash.index', ['type' => 'pengeluaran']) }}" class="small text-danger text-decoration-none fw-semibold">Buka Kas <i class="bi bi-arrow-right"></i></a>
+                <a href="{{ route('belanja-harian.index') }}" class="small text-danger text-decoration-none fw-semibold">Buka Belanja Harian <i class="bi bi-arrow-right"></i></a>
             </div>
             <div class="fw-bold fs-5 text-danger">@rupiah($stats['total_expense'])</div>
             <small class="text-muted">Belanja harian (Beras, gas, minyak, kantong, sabun, dll)</small>
@@ -191,7 +191,7 @@
                 <span class="badge bg-success bg-opacity-10 text-success fw-bold px-2 py-1">
                     <i class="bi bi-piggy-bank-fill me-1"></i> Total Tabungan / Setor Kas
                 </span>
-                <a href="{{ route('operational-cash.index', ['type' => 'tabungan']) }}" class="small text-success text-decoration-none fw-semibold">Buka Kas <i class="bi bi-arrow-right"></i></a>
+                <a href="{{ route('tabungan.index') }}" class="small text-success text-decoration-none fw-semibold">Buka Tabungan <i class="bi bi-arrow-right"></i></a>
             </div>
             <div class="fw-bold fs-5 text-success">@rupiah($stats['total_savings'])</div>
             <small class="text-muted">Uang yang ditabung / disetor kasir ke warung</small>

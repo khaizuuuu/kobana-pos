@@ -15,7 +15,7 @@ class OperationalCashController extends Controller
     /**
      * Tampilkan daftar transaksi kas harian & belanja warung.
      */
-    public function index(Request $request): View
+    public function index(Request $request, ?string $fixedType = null): View
     {
         $user = $request->user();
 
@@ -29,7 +29,7 @@ class OperationalCashController extends Controller
         // Branch filtering: kasir terkunci ke cabangnya (403 jika belum ditugaskan)
         $branchId = $this->resolveBranchFilter($request);
 
-        $type = $request->input('type');
+        $type = $fixedType ?? $request->input('type');
         $search = $request->input('search');
 
         $query = OperationalCash::with(['branch', 'user'])
@@ -71,6 +71,7 @@ class OperationalCashController extends Controller
             'dateTo',
             'branchId',
             'type',
+            'fixedType',
             'search',
             'totalPengeluaran',
             'totalTabungan',
@@ -81,15 +82,19 @@ class OperationalCashController extends Controller
     /**
      * Tampilkan formulir pencatatan kas/belanja baru.
      */
-    public function create(Request $request): View
+    public function create(Request $request, ?string $fixedType = null): View
     {
         $this->resolveBranchFilter($request);
+
+        if (! $fixedType && in_array($request->query('type'), ['pengeluaran', 'tabungan'])) {
+            $fixedType = $request->query('type');
+        }
 
         $user = $request->user();
         $userBranch = $user && $user->branch_id ? $user->branch : null;
         $branches = Branch::where('is_active', true)->orderBy('name')->get();
 
-        return view('operational-cash.create', compact('branches', 'userBranch'));
+        return view('operational-cash.create', compact('branches', 'userBranch', 'fixedType'));
     }
 
     /**
@@ -99,8 +104,105 @@ class OperationalCashController extends Controller
     {
         $user = $request->user();
         $branchId = $this->resolveBranchFilter($request, $user?->branch_id);
+        $validated = $this->validateCashRequest($request);
 
-        $validated = $request->validate([
+        OperationalCash::create([
+            'date' => $validated['date'],
+            'time' => $validated['time'] ?? now()->format('H:i:s'),
+            'branch_id' => $branchId,
+            'user_id' => $user->id,
+            'type' => $validated['type'],
+            'category' => $validated['category'] ?? null,
+            'name' => $validated['name'],
+            'amount' => (int) $validated['amount'],
+            'notes' => $validated['notes'] ?? null,
+        ]);
+
+        $label = $validated['type'] === 'tabungan' ? 'Tabungan harian' : 'Belanja harian';
+
+        return redirect()->route($this->resolveRedirectRoute($request))
+            ->with('success', "{$label} berhasil dicatat!");
+    }
+
+    /**
+     * Tampilkan form edit catatan kas.
+     */
+    public function edit(Request $request, OperationalCash $operationalCash): View
+    {
+        $this->authorizeBranchRecord($request, $operationalCash->branch_id);
+
+        $fixedType = in_array($request->query('mode'), ['pengeluaran', 'tabungan'])
+            ? $request->query('mode')
+            : null;
+        $branches = Branch::where('is_active', true)->orderBy('name')->get();
+
+        return view('operational-cash.edit', compact('operationalCash', 'branches', 'fixedType'));
+    }
+
+    /**
+     * Update catatan kas.
+     */
+    public function update(Request $request, OperationalCash $operationalCash): RedirectResponse
+    {
+        $this->authorizeBranchRecord($request, $operationalCash->branch_id);
+
+        $validated = $this->validateCashRequest($request);
+        $branchId = $this->resolveBranchFilter($request, $operationalCash->branch_id);
+
+        $operationalCash->update([
+            'date' => $validated['date'],
+            'time' => $validated['time'] ?? $operationalCash->time,
+            'branch_id' => $branchId,
+            'type' => $validated['type'],
+            'category' => $validated['category'] ?? null,
+            'name' => $validated['name'],
+            'amount' => (int) $validated['amount'],
+            'notes' => $validated['notes'] ?? null,
+        ]);
+
+        return redirect()->route($this->resolveRedirectRoute($request))
+            ->with('success', 'Catatan berhasil diperbarui!');
+    }
+
+    /**
+     * Hapus catatan kas.
+     */
+    public function destroy(Request $request, OperationalCash $operationalCash): RedirectResponse
+    {
+        $this->authorizeBranchRecord($request, $operationalCash->branch_id);
+
+        $name = $operationalCash->name;
+        $operationalCash->delete();
+
+        return redirect()->route($this->resolveRedirectRoute($request))
+            ->with('success', "Catatan \"{$name}\" berhasil dihapus!");
+    }
+
+    /**
+     * Hapus semua riwayat kas & belanja atau per jenis tertentu (khusus admin).
+     */
+    public function destroyAll(Request $request): RedirectResponse
+    {
+        Gate::authorize('admin');
+
+        $type = $request->input('type');
+        if ($type && in_array($type, ['pengeluaran', 'tabungan'])) {
+            OperationalCash::where('type', $type)->delete();
+            $label = $type === 'tabungan' ? 'tabungan' : 'belanja harian';
+
+            return redirect()->route($this->resolveRedirectRoute($request))
+                ->with('success', "Semua riwayat {$label} berhasil dihapus.");
+        }
+
+        OperationalCash::query()->delete();
+
+        return redirect()->route($this->resolveRedirectRoute($request))
+            ->with('success', 'Semua riwayat kas & belanja berhasil dihapus.');
+    }
+
+    private function validateCashRequest(Request $request): array
+    {
+        return $request->validate([
             'date' => ['required', 'date'],
             'time' => ['nullable', 'date_format:H:i'],
             'type' => ['required', 'string', 'in:pengeluaran,tabungan'],
@@ -116,95 +218,14 @@ class OperationalCashController extends Controller
             'amount.required' => 'Nominal pengeluaran/tabungan wajib diisi.',
             'amount.min' => 'Nominal minimal Rp 1.',
         ]);
-
-        OperationalCash::create([
-            'date' => $validated['date'],
-            'time' => $validated['time'] ?? now()->format('H:i:s'),
-            'branch_id' => $branchId,
-            'user_id' => $user->id,
-            'type' => $validated['type'],
-            'category' => $validated['category'] ?? null,
-            'name' => $validated['name'],
-            'amount' => (int) $validated['amount'],
-            'notes' => $validated['notes'] ?? null,
-        ]);
-
-        $label = $validated['type'] === 'tabungan' ? 'Tabungan harian' : 'Belanja operasional';
-
-        return redirect()->route('operational-cash.index')
-            ->with('success', "{$label} berhasil dicatat!");
     }
 
-    /**
-     * Tampilkan form edit catatan kas.
-     */
-    public function edit(Request $request, OperationalCash $operationalCash): View
+    private function resolveRedirectRoute(Request $request): string
     {
-        $this->authorizeBranchRecord($request, $operationalCash->branch_id);
+        $target = $request->input('redirect_to');
 
-        $branches = Branch::where('is_active', true)->orderBy('name')->get();
-
-        return view('operational-cash.edit', compact('operationalCash', 'branches'));
-    }
-
-    /**
-     * Update catatan kas.
-     */
-    public function update(Request $request, OperationalCash $operationalCash): RedirectResponse
-    {
-        $this->authorizeBranchRecord($request, $operationalCash->branch_id);
-
-        $validated = $request->validate([
-            'date' => ['required', 'date'],
-            'time' => ['nullable', 'date_format:H:i'],
-            'type' => ['required', 'string', 'in:pengeluaran,tabungan'],
-            'category' => ['nullable', 'string', 'max:50'],
-            'name' => ['required', 'string', 'max:255'],
-            'amount' => ['required', 'numeric', 'min:1'],
-            'notes' => ['nullable', 'string', 'max:500'],
-            'branch_id' => ['nullable', 'exists:branches,id'],
-        ]);
-
-        $branchId = $this->resolveBranchFilter($request, $operationalCash->branch_id);
-
-        $operationalCash->update([
-            'date' => $validated['date'],
-            'time' => $validated['time'] ?? $operationalCash->time,
-            'branch_id' => $branchId,
-            'type' => $validated['type'],
-            'category' => $validated['category'] ?? null,
-            'name' => $validated['name'],
-            'amount' => (int) $validated['amount'],
-            'notes' => $validated['notes'] ?? null,
-        ]);
-
-        return redirect()->route('operational-cash.index')
-            ->with('success', 'Catatan kas berhasil diperbarui!');
-    }
-
-    /**
-     * Hapus catatan kas.
-     */
-    public function destroy(Request $request, OperationalCash $operationalCash): RedirectResponse
-    {
-        $this->authorizeBranchRecord($request, $operationalCash->branch_id);
-
-        $name = $operationalCash->name;
-        $operationalCash->delete();
-
-        return redirect()->route('operational-cash.index')
-            ->with('success', "Catatan \"{$name}\" berhasil dihapus!");
-    }
-
-    /**
-     * Hapus semua riwayat kas & belanja (khusus admin).
-     */
-    public function destroyAll(): RedirectResponse
-    {
-        Gate::authorize('admin');
-        OperationalCash::query()->delete();
-
-        return redirect()->route('operational-cash.index')
-            ->with('success', 'Semua riwayat kas & belanja berhasil dihapus.');
+        return in_array($target, ['belanja-harian.index', 'tabungan.index'], true)
+            ? $target
+            : 'operational-cash.index';
     }
 }

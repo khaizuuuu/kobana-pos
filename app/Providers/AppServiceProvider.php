@@ -53,7 +53,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-transactions', fn (User $user) => in_array($user->role, ['admin', 'kasir']));
         Gate::define('delete-transaction', fn (User $user) => $user->isAdmin());
         Gate::define('view-analytics', fn (User $user) => in_array($user->role, ['admin', 'owner']));
-        Gate::define('run-fp-growth', fn (User $user) => in_array($user->role, ['admin', 'owner']));
         Gate::define('import-data', fn (User $user) => $user->isAdmin());
     }
 }

@@ -1,12 +1,28 @@
 @extends('layouts.app')
 
-@section('title', 'Kas & Belanja Harian')
-@section('page-title', 'Buku Kas & Belanja Harian Warung')
+@php
+    $isBelanja = ($fixedType ?? null) === 'pengeluaran';
+    $isTabungan = ($fixedType ?? null) === 'tabungan';
+    $isSplit = $isBelanja || $isTabungan;
+    $pageTitle = $isBelanja ? 'Belanja Harian' : ($isTabungan ? 'Tabungan Harian' : 'Kas & Belanja Harian');
+    $headerTitle = $isBelanja ? 'Buku Belanja Harian Warung' : ($isTabungan ? 'Buku Tabungan & Setoran Kas' : 'Buku Kas & Belanja Harian Warung');
+    $cardHeading = $isBelanja ? 'Daftar Belanja Harian Warung' : ($isTabungan ? 'Daftar Setoran Tabungan Kasir' : 'Daftar Pengeluaran Belanja & Tabungan Kasir');
+    $indexUrl = $isBelanja ? route('belanja-harian.index') : ($isTabungan ? route('tabungan.index') : route('operational-cash.index'));
+    $createUrl = $isBelanja ? route('belanja-harian.create') : ($isTabungan ? route('tabungan.create') : route('operational-cash.create'));
+    $redirectName = $isBelanja ? 'belanja-harian.index' : ($isTabungan ? 'tabungan.index' : 'operational-cash.index');
+    $cardCol = $isSplit ? 'col-12 col-md-6' : 'col-12 col-md-4';
+    $canMutate = in_array(auth()->user()->role, ['admin', 'kasir']);
+    $colCount = 8 + ($isSplit ? 0 : 1) + ($canMutate ? 1 : 0);
+@endphp
+
+@section('title', $pageTitle)
+@section('page-title', $headerTitle)
 
 @section('content')
 {{-- ─── Kartu Ringkasan ──────────────────────────────────────────────── --}}
 <div class="row g-3 mb-4">
-    <div class="col-12 col-md-4">
+    @if(!$isTabungan)
+    <div class="{{ $cardCol }}">
         <div class="card shadow-sm h-100 p-3 border-start border-danger border-4">
             <div class="d-flex align-items-center gap-3">
                 <div class="rounded-3 bg-danger bg-opacity-10 p-2 text-danger">
@@ -20,7 +36,9 @@
             </div>
         </div>
     </div>
-    <div class="col-12 col-md-4">
+    @endif
+    @if(!$isBelanja)
+    <div class="{{ $cardCol }}">
         <div class="card shadow-sm h-100 p-3 border-start border-success border-4">
             <div class="d-flex align-items-center gap-3">
                 <div class="rounded-3 bg-success bg-opacity-10 p-2 text-success">
@@ -34,14 +52,15 @@
             </div>
         </div>
     </div>
-    <div class="col-12 col-md-4">
+    @endif
+    <div class="{{ $cardCol }}">
         <div class="card shadow-sm h-100 p-3 border-start border-primary border-4">
             <div class="d-flex align-items-center gap-3">
                 <div class="rounded-3 bg-primary bg-opacity-10 p-2 text-primary">
                     <i class="bi bi-journal-text fs-3"></i>
                 </div>
                 <div>
-                    <div class="text-muted small fw-semibold text-uppercase">Total Catatan Kas</div>
+                    <div class="text-muted small fw-semibold text-uppercase">{{ $isBelanja ? 'Total Catatan Belanja' : ($isTabungan ? 'Total Setoran Tabungan' : 'Total Catatan Kas') }}</div>
                     <div class="fw-bold fs-5 text-dark">{{ number_format($countTotal, 0, ',', '.') }} Transaksi</div>
                     <small class="text-muted">Pada periode filter terpilih</small>
                 </div>
@@ -53,26 +72,30 @@
 <div class="card shadow-sm">
     <div class="card-header bg-white py-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
         <h6 class="m-0 fw-bold text-dark d-flex align-items-center gap-2">
-            <i class="bi bi-wallet2 text-danger"></i> Daftar Pengeluaran Belanja & Tabungan Kasir
+            <i class="bi {{ $isTabungan ? 'bi-piggy-bank-fill text-success' : 'bi-cart-dash-fill text-danger' }}"></i> {{ $cardHeading }}
         </h6>
         <div class="d-flex flex-wrap gap-2">
             @if(auth()->user()?->role === 'admin' && $records->total() > 0)
                 <form action="{{ route('operational-cash.destroy-all') }}" method="POST" class="d-inline" id="del-all-cash">
                     @csrf
                     @method('DELETE')
+                    @if($isSplit)
+                        <input type="hidden" name="type" value="{{ $fixedType }}">
+                        <input type="hidden" name="redirect_to" value="{{ $redirectName }}">
+                    @endif
                     <button type="button" class="btn btn-outline-danger btn-sm"
                             data-confirm
-                            data-confirm-title="Hapus Semua Riwayat Kas?"
-                            data-confirm-message="Semua catatan belanja operasional & tabungan akan dihapus permanen. Data tidak dapat dikembalikan!"
+                            data-confirm-title="Hapus Semua {{ $pageTitle }}?"
+                            data-confirm-message="Semua catatan {{ strtolower($pageTitle) }} akan dihapus permanen. Data tidak dapat dikembalikan!"
                             data-confirm-btn="Ya, Hapus Semua"
                             data-confirm-form="del-all-cash">
                         <i class="bi bi-trash3-fill me-1"></i> Hapus Semua
                     </button>
                 </form>
             @endif
-            @if(in_array(auth()->user()->role, ['admin', 'kasir']))
-            <a href="{{ route('operational-cash.create') }}" class="btn btn-danger btn-sm shadow-sm">
-                <i class="bi bi-plus-circle me-1"></i> + Catat Belanja / Tabungan
+            @if($canMutate)
+            <a href="{{ $createUrl }}" class="btn {{ $isTabungan ? 'btn-success' : 'btn-danger' }} btn-sm shadow-sm">
+                <i class="bi bi-plus-circle me-1"></i> {{ $isBelanja ? '+ Catat Belanja Harian' : ($isTabungan ? '+ Catat Tabungan' : '+ Catat Belanja / Tabungan') }}
             </a>
             @endif
         </div>
@@ -80,7 +103,7 @@
 
     {{-- ─── Filter Bar ─────────────────────────────────────────────────────── --}}
     <div class="card-body border-bottom bg-light py-3">
-        <form method="GET" action="{{ route('operational-cash.index') }}" class="row g-2 align-items-end">
+        <form method="GET" action="{{ $indexUrl }}" class="row g-2 align-items-end">
             <div class="col-12 col-sm-6 col-lg-2">
                 <label class="form-label small fw-semibold mb-1">Dari Tanggal</label>
                 <input type="date" name="date_from" class="form-control form-control-sm" value="{{ $dateFrom->toDateString() }}">
@@ -89,6 +112,7 @@
                 <label class="form-label small fw-semibold mb-1">Sampai Tanggal</label>
                 <input type="date" name="date_to" class="form-control form-control-sm" value="{{ $dateTo->toDateString() }}">
             </div>
+            @if(!$isSplit)
             <div class="col-12 col-sm-6 col-lg-2">
                 <label class="form-label small fw-semibold mb-1">Jenis Kas</label>
                 <select name="type" class="form-select form-select-sm">
@@ -97,7 +121,8 @@
                     <option value="tabungan" {{ $type === 'tabungan' ? 'selected' : '' }}>Tabungan / Setoran (Masuk)</option>
                 </select>
             </div>
-            <div class="col-12 col-sm-6 col-lg-2">
+            @endif
+            <div class="col-12 col-sm-6 {{ $isSplit ? 'col-lg-3' : 'col-lg-2' }}">
                 <label class="form-label small fw-semibold mb-1">Cabang</label>
                 @if(auth()->user()->isKasir() && auth()->user()->branch_id)
                     <div class="form-control form-control-sm bg-light text-muted text-truncate">
@@ -114,16 +139,16 @@
                     </select>
                 @endif
             </div>
-            <div class="col-12 col-sm-6 col-lg-2">
-                <label class="form-label small fw-semibold mb-1">Cari Keperluan</label>
-                <input type="text" name="search" class="form-control form-control-sm" placeholder="Beras, gas, kantong..." value="{{ $search }}">
+            <div class="col-12 col-sm-6 {{ $isSplit ? 'col-lg-3' : 'col-lg-2' }}">
+                <label class="form-label small fw-semibold mb-1">{{ $isTabungan ? 'Cari Tabungan' : 'Cari Keperluan' }}</label>
+                <input type="text" name="search" class="form-control form-control-sm" placeholder="{{ $isTabungan ? 'Setoran harian, brankas...' : 'Beras, gas, kantong...' }}" value="{{ $search }}">
             </div>
             <div class="col-12 col-sm-6 col-lg-2 d-flex gap-1">
                 <button type="submit" class="btn btn-secondary btn-sm flex-fill">
                     <i class="bi bi-filter"></i> Filter
                 </button>
                 @if(request()->hasAny(['date_from', 'date_to', 'type', 'branch_id', 'search']))
-                    <a href="{{ route('operational-cash.index') }}" class="btn btn-outline-secondary btn-sm" title="Reset Filter">
+                    <a href="{{ $indexUrl }}" class="btn btn-outline-secondary btn-sm" title="Reset Filter">
                         <i class="bi bi-arrow-counterclockwise"></i>
                     </a>
                 @endif
@@ -131,7 +156,7 @@
         </form>
     </div>
 
-    {{-- ─── Tabel Riwayat Kas ───────────────────────────────────────────────── --}}
+    {{-- ─── Tabel Riwayat ───────────────────────────────────────────────── --}}
     <div class="card-body p-0">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
@@ -141,12 +166,14 @@
                         <th>Waktu</th>
                         <th>Cabang</th>
                         <th>Kasir</th>
+                        @if(!$isSplit)
                         <th>Jenis</th>
-                        <th>Nama Barang / Keperluan</th>
+                        @endif
+                        <th>{{ $isTabungan ? 'Keterangan Tabungan' : 'Nama Barang / Keperluan' }}</th>
                         <th>Kategori</th>
                         <th class="text-end">Nominal (Rp)</th>
                         <th>Catatan</th>
-                        @if(in_array(auth()->user()->role, ['admin', 'kasir']))
+                        @if($canMutate)
                         <th style="width: 100px;" class="text-end">Aksi</th>
                         @endif
                     </tr>
@@ -171,6 +198,7 @@
                             <td>
                                 <span class="small fw-semibold text-dark">{{ $row->user?->name ?? 'Kasir' }}</span>
                             </td>
+                            @if(!$isSplit)
                             <td>
                                 @if($row->type === 'tabungan')
                                     <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1">
@@ -182,6 +210,7 @@
                                     </span>
                                 @endif
                             </td>
+                            @endif
                             <td>
                                 <div class="fw-bold text-dark">{{ $row->name }}</div>
                             </td>
@@ -204,17 +233,20 @@
                             <td class="small text-muted" style="max-width: 200px;">
                                 {{ $row->notes ?? '-' }}
                             </td>
-                            @if(in_array(auth()->user()->role, ['admin', 'kasir']))
+                            @if($canMutate)
                             <td class="text-end">
                                 @if(auth()->user()->isAdmin() || ($row->user_id === auth()->id() && $row->date->isToday()))
                                     <div class="btn-group btn-group-sm">
-                                        <a href="{{ route('operational-cash.edit', $row) }}" class="btn btn-outline-primary" title="Edit">
+                                        <a href="{{ route('operational-cash.edit', $isSplit ? ['operational_cash' => $row, 'mode' => $fixedType] : $row) }}" class="btn btn-outline-primary" title="Edit">
                                             <i class="bi bi-pencil-fill"></i>
                                         </a>
                                         <form action="{{ route('operational-cash.destroy', $row) }}" method="POST" class="d-inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-outline-danger" title="Hapus" data-confirm-delete data-confirm-title="Hapus Catatan Kas" data-confirm-message="Yakin ingin menghapus catatan &quot;{{ $row->name }}&quot;?">
+                                            @if($isSplit)
+                                                <input type="hidden" name="redirect_to" value="{{ $redirectName }}">
+                                            @endif
+                                            <button type="submit" class="btn btn-outline-danger" title="Hapus" data-confirm-delete data-confirm-title="Hapus Catatan" data-confirm-message="Yakin ingin menghapus catatan &quot;{{ $row->name }}&quot;?">
                                                 <i class="bi bi-trash-fill"></i>
                                             </button>
                                         </form>
@@ -227,9 +259,9 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ in_array(auth()->user()->role, ['admin', 'kasir']) ? 10 : 9 }}" class="text-center py-5 text-muted">
-                                <i class="bi bi-wallet2 fs-1 d-block mb-2 opacity-50"></i>
-                                Belum ada catatan pengeluaran belanja atau tabungan pada periode ini.
+                            <td colspan="{{ $colCount }}" class="text-center py-5 text-muted">
+                                <i class="bi {{ $isTabungan ? 'bi-piggy-bank' : 'bi-wallet2' }} fs-1 d-block mb-2 opacity-50"></i>
+                                Belum ada catatan {{ $isBelanja ? 'belanja harian' : ($isTabungan ? 'tabungan' : 'pengeluaran belanja atau tabungan') }} pada periode ini.
                             </td>
                         </tr>
                     @endforelse

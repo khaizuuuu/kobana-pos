@@ -1,7 +1,15 @@
 @extends('layouts.app')
 
-@section('title', 'Catat Kas & Belanja Harian')
-@section('page-title', 'Catat Belanja Warung & Tabungan Kasir')
+@php
+    $isBelanja = ($fixedType ?? null) === 'pengeluaran';
+    $isTabungan = ($fixedType ?? null) === 'tabungan';
+    $isSplit = $isBelanja || $isTabungan;
+    $backUrl = $isBelanja ? route('belanja-harian.index') : ($isTabungan ? route('tabungan.index') : route('operational-cash.index'));
+    $redirectName = $isBelanja ? 'belanja-harian.index' : ($isTabungan ? 'tabungan.index' : 'operational-cash.index');
+@endphp
+
+@section('title', $isBelanja ? 'Catat Belanja Harian' : ($isTabungan ? 'Catat Tabungan' : 'Catat Kas & Belanja Harian'))
+@section('page-title', $isBelanja ? 'Catat Belanja Harian Warung' : ($isTabungan ? 'Catat Setoran Tabungan Harian' : 'Catat Belanja Warung & Tabungan Kasir'))
 
 @section('content')
 <div class="row justify-content-center">
@@ -9,9 +17,10 @@
         <div class="card shadow-sm">
             <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
                 <h6 class="m-0 fw-bold text-dark d-flex align-items-center gap-2">
-                    <i class="bi bi-wallet2 text-danger"></i> Formulir Kas Harian Kasir
+                    <i class="bi {{ $isTabungan ? 'bi-piggy-bank-fill text-success' : 'bi-cart-dash-fill text-danger' }}"></i>
+                    {{ $isBelanja ? 'Formulir Belanja Harian' : ($isTabungan ? 'Formulir Tabungan Harian' : 'Formulir Kas Harian Kasir') }}
                 </h6>
-                <a href="{{ route('operational-cash.index') }}" class="btn btn-outline-secondary btn-sm">
+                <a href="{{ $backUrl }}" class="btn btn-outline-secondary btn-sm">
                     <i class="bi bi-arrow-left me-1"></i> Kembali
                 </a>
             </div>
@@ -19,8 +28,13 @@
             <div class="card-body p-4">
                 <form action="{{ route('operational-cash.store') }}" method="POST">
                     @csrf
+                    @if($isSplit)
+                        <input type="hidden" name="type" value="{{ $fixedType }}">
+                        <input type="hidden" name="redirect_to" value="{{ $redirectName }}">
+                    @endif
 
                     <div class="row g-3 mb-3">
+                        @if(!$isSplit)
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Jenis Catatan Kas <span class="text-danger">*</span></label>
                             <div class="row g-2">
@@ -40,8 +54,9 @@
                                 </div>
                             </div>
                         </div>
+                        @endif
 
-                        <div class="col-md-6">
+                        <div class="{{ $isSplit ? 'col-12' : 'col-md-6' }}">
                             <label for="date" class="form-label fw-semibold">Tanggal & Waktu <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <input type="date" name="date" id="date" class="form-control @error('date') is-invalid @enderror" value="{{ old('date', date('Y-m-d')) }}" required>
@@ -83,53 +98,13 @@
                         </div>
                     @endif
 
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-7">
-                            <label for="name" class="form-label fw-semibold">Nama Barang / Keperluan <span class="text-danger">*</span></label>
-                            <input type="text" name="name" id="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name') }}" placeholder="Contoh: Beras 10kg / Gas 3kg / Kantong kresek" required>
-                            @error('name')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <div class="col-md-5">
-                            <label for="category" class="form-label fw-semibold">Kategori</label>
-                            <input type="text" name="category" id="category" class="form-control @error('category') is-invalid @enderror" list="category-list" value="{{ old('category') }}" placeholder="Pilih / ketik kategori">
-                            <datalist id="category-list">
-                                <option value="Bahan Baku">
-                                <option value="Gas & Energi">
-                                <option value="Kemasan & Plastik">
-                                <option value="Kebersihan & Sanitasi">
-                                <option value="Tabungan Harian">
-                                <option value="Operasional Warung">
-                            </datalist>
-                            @error('category')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="amount" class="form-label fw-semibold">Nominal Uang (Rp) <span class="text-danger">*</span></label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-white fw-bold">Rp</span>
-                            <input type="number" name="amount" id="amount" class="form-control form-control-lg fw-bold text-dark @error('amount') is-invalid @enderror" value="{{ old('amount') }}" placeholder="Contoh: 35000" min="1" step="1" required>
-                        </div>
-                        @error('amount')
-                            <div class="text-danger small mt-1">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <div class="mb-4">
-                        <label for="notes" class="form-label fw-semibold">Catatan / Tempat Pembelian (Opsional)</label>
-                        <textarea name="notes" id="notes" class="form-control" rows="2" placeholder="Contoh: Beli di Toko Sembako Makmur / Agen Gas">{{ old('notes') }}</textarea>
-                    </div>
+                    @include('operational-cash._item_fields', ['cash' => null])
 
                     <div class="d-flex gap-2">
                         <button type="submit" class="btn btn-primary px-4 fw-semibold shadow-sm">
-                            <i class="bi bi-save me-1"></i> Simpan Catatan Kas
+                            <i class="bi bi-save me-1"></i> {{ $isBelanja ? 'Simpan Belanja Harian' : ($isTabungan ? 'Simpan Tabungan' : 'Simpan Catatan Kas') }}
                         </button>
-                        <a href="{{ route('operational-cash.index') }}" class="btn btn-light border px-3">Batal</a>
+                        <a href="{{ $backUrl }}" class="btn btn-light border px-3">Batal</a>
                     </div>
                 </form>
             </div>

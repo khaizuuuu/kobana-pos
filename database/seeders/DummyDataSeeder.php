@@ -382,30 +382,6 @@ class DummyDataSeeder extends Seeder
                 ]);
             }
         }
-
-        // 6. Jalankan 1 Analisis FP-Growth Awal sebagai Contoh Hasil
-        DB::table('fp_association_rules')->delete();
-        DB::table('fp_frequent_itemsets')->delete();
-        DB::table('fp_analyses')->delete();
-
-        $analysis = \App\Models\FpAnalysis::create([
-            'name' => 'Analisis Contoh Pola Bundling Menu (30 Hari)',
-            'date_from' => $startDate->toDateString(),
-            'date_to' => $now->toDateString(),
-            'min_support' => 0.05,
-            'min_confidence' => 0.50,
-            'status' => 'pending',
-            'created_by' => $admin->id,
-            'started_at' => now(),
-        ]);
-
-        $fpService = new \App\Services\FpGrowthService(0.05, 0.50);
-        $fpService->setDateRange($startDate, $now)->run($analysis);
-
-        $analysis->update([
-            'status' => 'done',
-            'finished_at' => now(),
-        ]);
     }
 
     /**

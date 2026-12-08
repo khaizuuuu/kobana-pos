@@ -82,10 +82,23 @@ Route::middleware(['auth', 'role'])->group(function () {
         Route::delete('/transactions/{transaction}', [TransactionController::class, 'destroy'])->name('transactions.destroy');
     });
 
-    // Operational Cash (Buku Kas & Belanja Harian Warung)
+    // Belanja Harian & Tabungan (terpisah di navigasi, tetap kompatibel dengan route operational-cash.*)
     Route::get('/operational-cash', [OperationalCashController::class, 'index'])
         ->name('operational-cash.index');
+    Route::get('/belanja-harian', [OperationalCashController::class, 'index'])
+        ->defaults('fixedType', 'pengeluaran')
+        ->name('belanja-harian.index');
+    Route::get('/tabungan', [OperationalCashController::class, 'index'])
+        ->defaults('fixedType', 'tabungan')
+        ->name('tabungan.index');
+
     Route::middleware('role:admin,kasir')->group(function () {
+        Route::get('/belanja-harian/create', [OperationalCashController::class, 'create'])
+            ->defaults('fixedType', 'pengeluaran')
+            ->name('belanja-harian.create');
+        Route::get('/tabungan/create', [OperationalCashController::class, 'create'])
+            ->defaults('fixedType', 'tabungan')
+            ->name('tabungan.create');
         Route::resource('operational-cash', OperationalCashController::class)
             ->only(['create', 'store', 'edit', 'update', 'destroy']);
     });
@@ -101,6 +114,7 @@ Route::middleware(['auth', 'role'])->group(function () {
         Route::get('/branches/{branch}/edit', [BranchController::class, 'edit'])->name('branches.edit');
         Route::put('/branches/{branch}', [BranchController::class, 'update'])->name('branches.update');
         Route::patch('/branches/{branch}/toggle-status', [BranchController::class, 'toggleStatus'])->name('branches.toggle-status');
+        Route::delete('/branches/{branch}', [BranchController::class, 'destroy'])->name('branches.destroy');
 
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/export-excel', [ReportController::class, 'exportExcel'])->name('reports.export-excel');

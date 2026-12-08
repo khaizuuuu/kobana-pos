@@ -143,4 +143,23 @@ class MasterDataTest extends TestCase
 
         $this->assertDatabaseHas('menus', ['id' => $menu->id, 'name' => 'Ayam Ori Jumbo', 'price' => 18000]);
     }
+
+    public function test_admin_and_owner_can_delete_unused_branch_but_keep_referenced_branch(): void
+    {
+        $owner = User::factory()->create(['role' => 'owner', 'is_active' => true]);
+        $unusedByOwner = \App\Models\Branch::create(['code' => 'KBN91', 'name' => 'Cabang Uji Owner', 'is_active' => true]);
+        $unusedByAdmin = \App\Models\Branch::create(['code' => 'KBN92', 'name' => 'Cabang Uji Admin', 'is_active' => true]);
+        $usedBranch = \App\Models\Branch::create(['code' => 'KBN93', 'name' => 'Cabang Terpakai', 'is_active' => true]);
+        User::factory()->create(['role' => 'kasir', 'branch_id' => $usedBranch->id, 'is_active' => true]);
+
+        $this->actingAs($owner)->delete(route('branches.destroy', $unusedByOwner))->assertRedirect(route('branches.index'));
+        $this->assertDatabaseMissing('branches', ['id' => $unusedByOwner->id]);
+
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        $this->actingAs($admin)->delete(route('branches.destroy', $unusedByAdmin))->assertRedirect(route('branches.index'));
+        $this->assertDatabaseMissing('branches', ['id' => $unusedByAdmin->id]);
+
+        $this->actingAs($owner)->from(route('branches.index'))->delete(route('branches.destroy', $usedBranch))->assertRedirect(route('branches.index'));
+        $this->assertDatabaseHas('branches', ['id' => $usedBranch->id]);
+    }
 }

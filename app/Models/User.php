@@ -77,11 +77,6 @@ class User extends Authenticatable
         return $this->hasMany(Transaction::class, 'created_by');
     }
 
-    public function fpAnalyses(): HasMany
-    {
-        return $this->hasMany(FpAnalysis::class, 'created_by');
-    }
-
     public function importLogs(): HasMany
     {
         return $this->hasMany(ImportLog::class, 'created_by');
