@@ -11,7 +11,7 @@
                     <i class="bi bi-fire fs-2"></i>
                 </div>
                 <h4 class="fw-bold mb-1">Kobana Fried Chicken</h4>
-                <p class="small text-white-50 mb-0">Sistem POS & Market Basket Analysis</p>
+                <p class="small text-white-50 mb-0">Sistem POS</p>
             </div>
 
             <div class="card-body p-4">

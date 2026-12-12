@@ -258,7 +258,7 @@
             <div class="card-header bg-white fw-semibold py-3">
                 <i class="bi bi-graph-up text-primary me-2"></i>
                 Tren Omzet Harian
-                <small class="text-muted ms-2">({{ $dateFrom->translatedFormat('d M Y') }} â€“ {{ $dateTo->translatedFormat('d M Y') }})</small>
+                <small class="text-muted ms-2">({{ $dateFrom->translatedFormat('d M Y') }} &ndash; {{ $dateTo->translatedFormat('d M Y') }})</small>
             </div>
             <div class="card-body">
                 @if($trendDays->isEmpty())
