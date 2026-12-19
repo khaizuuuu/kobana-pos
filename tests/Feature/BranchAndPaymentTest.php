@@ -549,4 +549,153 @@ class BranchAndPaymentTest extends TestCase
         $this->assertSame(0, $stats['omzet_qris']);
         $this->assertSame(1, $stats['count_split']);
     }
+
+    public function test_rolling_kasir_respects_active_branch_isolation_and_operational_cash(): void
+    {
+        $inactiveBranch = Branch::create([
+            'code' => 'KBN99',
+            'name' => 'Kobana Nonaktif',
+            'is_active' => false,
+        ]);
+
+        $trxBranch1 = Transaction::create([
+            'transaction_code' => 'TRX-B1-ISO',
+            'transaction_date' => now()->toDateString(),
+            'transaction_time' => '09:00:00',
+            'total_items' => 1,
+            'total_amount' => 18000,
+            'payment_method' => 'cash',
+            'branch_id' => $this->branch1->id,
+            'created_by' => $this->admin->id,
+        ]);
+
+        // Admin tidak diperbolehkan memakai switcher kasir
+        $this->actingAs($this->admin)->post(route('profile.switch-branch'), [
+            'branch_id' => $this->branch2->id,
+        ])->assertForbidden();
+
+        // Logout admin sebelum uji login sebagai kasir rolling
+        $this->post(route('logout'))->assertRedirect(route('login'));
+
+        // Kasir cabang 1 login sebagai shift aktif di cabang 2
+        $this->post(route('login.post'), [
+            'email' => $this->kasirCabang1->email,
+            'password' => 'password',
+            'login_branch_id' => $this->branch2->id,
+        ])->assertRedirect(route('dashboard'));
+
+        // Tidak boleh switch ke cabang nonaktif
+        $this->post(route('profile.switch-branch'), [
+            'branch_id' => $inactiveBranch->id,
+        ])->assertSessionHasErrors('branch_id');
+
+        // Karena sedang shift aktif di cabang 2, detail transaksi cabang 1 ditolak
+        $this->get(route('transactions.show', $trxBranch1))->assertForbidden();
+
+        // Catat kas operasional mengikuti cabang shift aktif (cabang 2)
+        $this->post(route('operational-cash.store'), [
+            'date' => now()->toDateString(),
+            'type' => 'pengeluaran',
+            'name' => 'Beli Es Batu',
+            'amount' => 15000,
+        ])->assertRedirect(route('operational-cash.index'));
+
+        $this->assertDatabaseHas('operational_cashes', [
+            'branch_id' => $this->branch2->id,
+            'name' => 'Beli Es Batu',
+            'amount' => 15000,
+        ]);
+    }
+
+    public function test_admin_can_update_to_split_bill_and_reset_split_columns_when_reverted(): void
+    {
+        $trx = Transaction::create([
+            'transaction_code' => 'TRX-EDIT-SPLIT',
+            'transaction_date' => now()->toDateString(),
+            'transaction_time' => '10:30:00',
+            'total_items' => 1,
+            'total_amount' => 18000,
+            'payment_method' => 'cash',
+            'cash_amount' => 20000,
+            'change_amount' => 2000,
+            'branch_id' => $this->branch1->id,
+            'created_by' => $this->admin->id,
+        ]);
+
+        $this->actingAs($this->admin)->get(route('transactions.edit', $trx))
+            ->assertOk()
+            ->assertSee('Split Bill');
+
+        // Ubah menjadi Split Bill non-tunai (QRIS 10rb + Transfer 8rb)
+        $this->actingAs($this->admin)->put(route('transactions.update', $trx), [
+            'cart' => json_encode([
+                ['menu_id' => $this->menu->id, 'qty' => 1],
+            ]),
+            'branch_id' => $this->branch1->id,
+            'payment_method' => 'split',
+            'split_qris_amount' => 10000,
+            'split_transfer_amount' => 8000,
+            'split_cash_amount' => 0,
+            'payment_note' => 'QRIS 10k + BCA 8k',
+        ])->assertRedirect(route('transactions.show', $trx));
+
+        $trx->refresh();
+        $this->assertSame('split', $trx->payment_method);
+        $this->assertSame(10000, $trx->split_qris_amount);
+        $this->assertSame(8000, $trx->split_transfer_amount);
+        $this->assertSame(0, $trx->split_cash_amount);
+        $this->assertSame(0, $trx->change_amount);
+
+        // Kembalikan ke QRIS tunggal -> kolom split_* harus di-reset ke 0
+        $this->actingAs($this->admin)->put(route('transactions.update', $trx), [
+            'cart' => json_encode([
+                ['menu_id' => $this->menu->id, 'qty' => 1],
+            ]),
+            'branch_id' => $this->branch1->id,
+            'payment_method' => 'qris',
+        ])->assertRedirect(route('transactions.show', $trx));
+
+        $trx->refresh();
+        $this->assertSame('qris', $trx->payment_method);
+        $this->assertSame(0, $trx->split_qris_amount);
+        $this->assertSame(0, $trx->split_transfer_amount);
+        $this->assertSame(0, $trx->split_cash_amount);
+    }
+
+    public function test_transactions_index_and_reports_filter_split_bill(): void
+    {
+        Transaction::create([
+            'transaction_code' => 'TRX-ONLY-CASH',
+            'transaction_date' => now()->toDateString(),
+            'transaction_time' => '11:00:00',
+            'total_items' => 1,
+            'total_amount' => 18000,
+            'payment_method' => 'cash',
+            'branch_id' => $this->branch1->id,
+            'created_by' => $this->admin->id,
+        ]);
+
+        Transaction::create([
+            'transaction_code' => 'TRX-ONLY-SPLIT',
+            'transaction_date' => now()->toDateString(),
+            'transaction_time' => '11:05:00',
+            'total_items' => 2,
+            'total_amount' => 36000,
+            'payment_method' => 'split',
+            'split_cash_amount' => 16000,
+            'split_qris_amount' => 20000,
+            'split_transfer_amount' => 0,
+            'branch_id' => $this->branch1->id,
+            'created_by' => $this->admin->id,
+        ]);
+
+        $this->actingAs($this->admin)->get(route('transactions.index', ['payment_method' => 'split']))
+            ->assertOk()
+            ->assertSee('TRX-ONLY-SPLIT')
+            ->assertDontSee('TRX-ONLY-CASH');
+
+        $this->actingAs($this->admin)->get(route('reports.index', ['payment_method' => 'split']))
+            ->assertOk()
+            ->assertSee('Split Bill');
+    }
 }

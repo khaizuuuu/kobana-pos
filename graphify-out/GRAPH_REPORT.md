@@ -1,18 +1,18 @@
 # Graph Report - antigravity  (2026-12-19)
 
 ## Corpus Check
-- 170 files · ~524,010 words
+- 170 files · ~524,400 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1250 nodes · 1706 edges · 136 communities (67 shown, 69 thin omitted)
+- 1253 nodes · 1709 edges · 134 communities (70 shown, 64 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 70 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
 - 0001_01_01_000000_create_users_table.php
 - Architecture Best Practices
-- Branch, Rolling & Split Payment Tests
+- Branch
 - .edit()
 - require
 - kobana-app (PHP 8.3-FPM Alpine)
@@ -20,19 +20,23 @@
 - Build and Deploy
 - 1 Clone  ekstrak repositori
 - Adding a cache to an existing environmen
-- Branch, Rolling & Split Payment Tests
-- Operational Cash Controller
+- helpers.php
 - 10 Kriteria penerimaan acceptance criter
+- Operational Cash Controller
+- Illuminate\Foundation\Testing\RefreshDat
 - Auth Login & Rolling Branch Switch
+- .showChangePassword()
 - Operational Cash Controller
 - APIs  Eloquent Resources
-- command
-- Auth Login & Rolling Branch Switch
-- .create()
 - Operational Cash Controller
-- POS Transaction & Split Bill Controller
+- Branch, Rolling & Split Payment Tests
 - BranchController.php
+- POS Transaction & Split Bill Controller
+- Auth Login & Rolling Branch Switch
+- Controller.php
+- Operational Cash Controller
 - AGENTS.md
+- command
 - 11 Entitas Luar External Entities
 - A Validation  HTTP input
 - Skill
@@ -42,21 +46,17 @@
 - 1 Definisi Aktor Sistem
 - POS Transaction & Split Bill Controller
 - ImportDatasetCommand.php
-- .destroy()
 - Config
 - Advanced Query Best Practices
 - Back Off Transient Failures
 - Basic Usage
 - 1 Arsitektur Perangkat Lunak Tingkat Tin
-- format_rupiah()
-- Controller.php
 - Do Things the Laravel Way
 - Caching Best Practices
 - Add Indexes for Measured Query Patterns
 - Apply Global Scopes Sparingly
 - Define Foreign-Key Constraints Deliberat
 - Stage2SecurityAuditTest
-- Operational Cash Controller
 - bootstrap/app.php
 - Documentation Files
 - Add Context to Exception Classes
@@ -66,7 +66,7 @@
 - DatabaseSeeder.php
 - container_name
 - MasterDataTest
-- ReportController.php
+- .destroy()
 - Choose Between cursor and lazy
 - Http Client
 - Assert the Delivery Mode
@@ -79,11 +79,11 @@
 - driver
 - command
 - command
-- .destroy()
 - A plaintext env file committed to the re
 - Consistency First
 - Naming
 - Consistency First
+- healthcheck
 - Chicken Mascot Integrated in Letter O
 - Composer
 - RoleMiddleware.php
@@ -93,8 +93,6 @@
 - build
 - Chicken Head Mascot Replacing Letter O
 - kasir-pos.js
-- SidebarFeaturesTest
-- ImportController
 - PHPUnit\Framework\TestCase
 - transactions/create.blade.php
 - transactions/edit.blade.php
@@ -128,20 +126,20 @@
 - Robots
 
 ## God Nodes (most connected - your core abstractions)
-1. `User` - 39 edges
+1. `User` - 37 edges
 2. `Panduan Penggunaan` - 32 edges
 3. `Readme` - 30 edges
-4. `Transaction` - 30 edges
+4. `Transaction` - 29 edges
 5. `Prd` - 29 edges
 6. `Claude` - 25 edges
 7. `Kobana Prd Erd Prompt` - 23 edges
 8. `Skill` - 22 edges
-9. `Erd` - 19 edges
-10. `BranchAndPaymentTest` - 19 edges
+9. `BranchAndPaymentTest` - 22 edges
+10. `Erd` - 19 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Inject Required Dependencies` --conceptually_related_to--> `require`  [INFERRED]
-  .claude/skills/laravel-best-practices/rules/architecture.md → composer.json
+- `B Controllers  routing` --conceptually_related_to--> `Controller`  [INFERRED]
+  .claude/skills/infer-conventions/references/checklist.md → app/Http/Controllers/Controller.php
 - `Configure Failover Cache Stores in Production` --conceptually_related_to--> `config`  [INFERRED]
   .claude/skills/laravel-best-practices/rules/caching.md → composer.json
 - `Configuration Best Practices` --conceptually_related_to--> `config`  [INFERRED]
@@ -159,7 +157,7 @@
 - **Neo Kobana Square Icon Brand Lockup** — public_images_neo_kobana_icon_square_app_icon, public_images_neo_kobana_icon_yellow_square_background, public_images_neo_kobana_icon_chicken_mascot_o_glyph, public_images_neo_kobana_icon_fried_chicken_barbeque_tagline [EXTRACTED 1.00]
 - **Neo Kobana Visual Brand Identity System** — public_images_neo_kobana_logo_neo_kobana_brand, public_images_neo_kobana_logo_chicken_mascot_o_glyph, public_images_neo_kobana_logo_dual_typography_lockup, public_images_neo_kobana_logo_high_contrast_yellow_black_palette, public_images_neo_kobana_logo_fried_chicken_barbeque_tagline [EXTRACTED 1.00]
 
-## Communities (136 total, 69 thin omitted)
+## Communities (134 total, 64 thin omitted)
 
 ### Community 0 - "0001_01_01_000000_create_users_table.php"
 Cohesion: 0.05
@@ -169,9 +167,9 @@ Nodes (27): {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}(), {closure
 Cohesion: 0.04
 Nodes (48): Architecture Best Practices, Depend on Contracts at Boundaries, Architecture, Extract Focused Business Operations, Follow Framework Conventions, Inject Required Dependencies, Specify a Deterministic Sort Order, Use Atomic Locks for Race Conditions (+40 more)
 
-### Community 2 - "Branch, Rolling & Split Payment Tests"
-Cohesion: 0.06
-Nodes (10): User, AppServiceProvider, {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}() (+2 more)
+### Community 2 - "Branch"
+Cohesion: 0.07
+Nodes (11): User, AppServiceProvider, {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}() (+3 more)
 
 ### Community 3 - ".edit()"
 Cohesion: 0.05
@@ -201,103 +199,111 @@ Nodes (30): 1 Clone  ekstrak repositori, 2 Install dependency PHP, 3 Salin file 
 Cohesion: 0.08
 Nodes (27): Adding a cache to an existing environment, Adding a database to an existing environment, Checklists for Multi-Step Operations, Custom domain setup, Checklists, Full environment setup app  database  cache  domain, New app from scratch, Application Setup (+19 more)
 
-### Community 10 - "Branch, Rolling & Split Payment Tests"
+### Community 10 - "helpers.php"
 Cohesion: 0.11
-Nodes (4): AuthAndUserManagementTest, DashboardAnalyticsTest, ExampleTest, TestCase
+Nodes (3): format_rupiah(), Category, TransactionItem
 
-### Community 12 - "10 Kriteria penerimaan acceptance criter"
+### Community 11 - "10 Kriteria penerimaan acceptance criter"
 Cohesion: 0.09
 Nodes (23): 10 Kriteria penerimaan acceptance criteria, 11 Fase pengerjaan kerjakan berurutan, 1 Peran  tujuan, 2 Pengguna  peran, 3 Tech stack, 4 Skema database ERD, 5 Impor dataset, 7 Kebutuhan non-fungsional (+15 more)
 
-### Community 15 - "Operational Cash Controller"
+### Community 13 - "Illuminate\Foundation\Testing\RefreshDat"
+Cohesion: 0.12
+Nodes (4): AuthAndUserManagementTest, ExampleTest, SidebarFeaturesTest, TestCase
+
+### Community 15 - ".showChangePassword()"
+Cohesion: 0.13
+Nodes (3): CategoryController, ImportController, MenuController
+
+### Community 16 - "Operational Cash Controller"
 Cohesion: 0.12
 Nodes (3): Branch, 31 Tabel branches Master Cabang Toko, OperationalCashTest
 
-### Community 16 - "APIs  Eloquent Resources"
+### Community 17 - "APIs  Eloquent Resources"
 Cohesion: 0.11
 Nodes (19): APIs  Eloquent Resources, Application Structure  Architecture, Conventions, Deployment, Claude, Foundational Context, Frontend Bundling, Model Creation (+11 more)
-
-### Community 17 - "command"
-Cohesion: 0.11
-Nodes (19): command, container_name, environment, healthcheck, image, networks, ports, restart (+11 more)
 
 ### Community 21 - "POS Transaction & Split Bill Controller"
 Cohesion: 0.20
 Nodes (3): {closure#1}(), {closure#4}(), TransactionController
 
-### Community 23 - "AGENTS.md"
+### Community 23 - "Controller.php"
+Cohesion: 0.18
+Nodes (9): Controller, ReportController, Routing, Keep Controllers Focused on HTTP Concerns, Organize Controllers Around Resources, Routing and Controller Best Practices, Scope Nested Bindings, Use Implicit Route Model Binding (+1 more)
+
+### Community 25 - "AGENTS.md"
 Cohesion: 0.19
 Nodes (10): Git, GitHub, VS Code, Agent, AGENTS.md, Claude, Setup, Agent (+2 more)
 
-### Community 24 - "11 Entitas Luar External Entities"
+### Community 26 - "command"
+Cohesion: 0.15
+Nodes (13): command, container_name, environment, image, networks, ports, restart, volumes (+5 more)
+
+### Community 27 - "11 Entitas Luar External Entities"
 Cohesion: 0.15
 Nodes (13): 11 Entitas Luar External Entities, 12 Penyimpanan Data Data Stores, 1 Notasi  Entitas Sistem, 2 DFD Level 0  Diagram Konteks Context Diagram, 3 DFD Level 1  Dekomposisi Sistem Utama, 41 Dekomposisi Proses 30 Pemrosesan Transaksi POS  Pembayaran QRIS Kamera, 42 Dekomposisi Proses 40 Pencatatan Kas  Belanja Harian Warung, 43 Dekomposisi Proses 50 Pipeline Algoritma FP-Growth (+5 more)
 
-### Community 25 - "A Validation  HTTP input"
+### Community 29 - "A Validation  HTTP input"
 Cohesion: 0.17
 Nodes (12): A Validation  HTTP input, B Controllers  routing, C Authorization, D Eloquent  models, Detection Checklist, Checklist, E Architecture  organization, F Frontend  views (+4 more)
 
-### Community 26 - "Skill"
+### Community 30 - "Skill"
 Cohesion: 0.17
 Nodes (12): Skill, Edge cases, Glob mapping, Ground Rules read before you start, Infer Conventions, Process, Step 0 Orient, Step 1 Predefined sweep (+4 more)
 
-### Community 27 - "Apply Cross-Site Request Forgery Protect"
+### Community 31 - "Apply Cross-Site Request Forgery Protect"
 Cohesion: 0.17
 Nodes (12): Apply Cross-Site Request Forgery Protection, Audit Dependencies, Authorize Protected Actions, Bind Query Parameters, Control Mass Assignment, Security, Encrypt Sensitive Attributes When Appropriate, Escape Output in Its Context (+4 more)
 
-### Community 29 - "1 Pendahuluan"
+### Community 33 - "1 Pendahuluan"
 Cohesion: 0.17
 Nodes (12): 1 Pendahuluan, 2 AD-01 Autentikasi Pengguna  Penentuan Akses Cabang, 3 AD-02 Transaksi Penjualan Kasir POS  Pembayaran Tunai Cash, 4 AD-03 Transaksi Kasir POS  Pembayaran QRIS  Kamera Bukti, 5 AD-04 Pengelolaan Kas Kecil  Belanja Harian Warung, 6 AD-05 Pipeline Komputasi Data Mining FP-Growth, 7 AD-06 Monitoring Dasbor Analitik  Filter Cabang, 8 AD-07 Impor Massal Dataset Penjualan Excel (+4 more)
 
-### Community 30 - "1 Definisi Aktor Sistem"
+### Community 34 - "1 Definisi Aktor Sistem"
 Cohesion: 0.17
 Nodes (12): 1 Definisi Aktor Sistem, 2 Diagram Use Case Mermaid Diagram, 3 Matriks Keterlacakan Traceability Matrix, 4 Spesifikasi Kasus Penggunaan Rinci Use Case Specifications, Analisis Interaksi Aktor  Sistem POS Kobana, Use Case, Kobana Fried Chicken, UC-04 Transaksi Penjualan Kasir POS (+4 more)
 
-### Community 31 - "POS Transaction & Split Bill Controller"
+### Community 35 - "POS Transaction & Split Bill Controller"
 Cohesion: 0.18
 Nodes (11): App\Models\Branch, BranchController, branches Table, DashboardController, Database\Seeders\DummyDataSeeder, Kobana Branches (KBN01, KBN02, KBN03), 2026_04_03_000001_create_branches_and_add_branch_payment_columns.php, OperationalCashController (+3 more)
 
-### Community 34 - "Config"
+### Community 37 - "Config"
 Cohesion: 0.20
 Nodes (10): Config, Configuration and Resources, CSS-First Configuration, pestphp/pest-plugin, php-http/discovery, config, allow-plugins, optimize-autoloader (+2 more)
 
-### Community 35 - "Advanced Query Best Practices"
+### Community 38 - "Advanced Query Best Practices"
 Cohesion: 0.20
 Nodes (10): Advanced Query Best Practices, Combine Related Counts with Conditional Aggregates, Compare whereHas with an IN Subquery, Consider a Correlated Subquery for Has-Many Ordering, Create Dynamic Relationships with a Subquery Foreign Key, Design Composite Indexes for the Query, Advanced Queries, Measure Two Simple Queries Against One Complex Query (+2 more)
 
-### Community 36 - "Back Off Transient Failures"
+### Community 39 - "Back Off Transient Failures"
 Cohesion: 0.20
 Nodes (10): Back Off Transient Failures, Batch Jobs for Group Coordination, Configure Time-Based Retry Limits Deliberately, Queue Jobs, Handle Terminal Failure When Needed, Keep Reservation Time Longer Than Execution Time, Queue and Job Best Practices, Rate Limit External Calls (+2 more)
 
-### Community 37 - "Basic Usage"
+### Community 40 - "Basic Usage"
 Cohesion: 0.20
 Nodes (10): Basic Usage, Common Pitfalls, Dark Mode, Skill, Documentation, Import Syntax, Replaced Utilities, Spacing (+2 more)
 
-### Community 38 - "1 Arsitektur Perangkat Lunak Tingkat Tin"
+### Community 41 - "1 Arsitektur Perangkat Lunak Tingkat Tin"
 Cohesion: 0.20
 Nodes (10): 1 Arsitektur Perangkat Lunak Tingkat Tinggi High-Level Architecture, 21 Sekuensial 1 Transaksi Kasir POS dengan Pembayaran QRIS  Kamera Bukti, 22 Sekuensial 2 Pencatatan Kas Operasional Harian  Saldo Kas Warung, 23 Sekuensial 3 Pipeline Algoritma FP-Growth Data Mining Keranjang Belanja, 2 Diagram Sekuensial Sequence Diagrams, 3 Pemetaan Direktori  Komponen Kode Component Mapping, Arsitektur Sistem  Diagram Sekuensial, Desain Perangkat Lunak  Alur Interaksi Komponen (+2 more)
 
-### Community 40 - "Controller.php"
-Cohesion: 0.28
-Nodes (8): Controller, Routing, Keep Controllers Focused on HTTP Concerns, Organize Controllers Around Resources, Routing and Controller Best Practices, Scope Nested Bindings, Use Implicit Route Model Binding, Use Resource Routes for Resourceful Actions
-
-### Community 41 - "Do Things the Laravel Way"
+### Community 42 - "Do Things the Laravel Way"
 Cohesion: 0.22
 Nodes (9): Do Things the Laravel Way, Laravel Boost Guidelines, Laravel Pint Code Formatter, Deploying with Laravel Cloud, Built-in Laravel Assertion Methods, Finding Features, How to Find Test Framework Features, laravel (+1 more)
 
-### Community 42 - "Caching Best Practices"
+### Community 43 - "Caching Best Practices"
 Cohesion: 0.22
 Nodes (9): Caching Best Practices, Configure Failover Cache Stores in Production, Consider Cacheflexible for Stale-While-Revalidate, Caching, Use Cache Tags to Invalidate Related Groups, Use Cacheadd for Atomic Conditional Writes, Use Cachememo to Avoid Redundant Hits Within an Execution, Use Cacheremember for Cache-Aside Reads (+1 more)
 
-### Community 43 - "Add Indexes for Measured Query Patterns"
+### Community 44 - "Add Indexes for Measured Query Patterns"
 Cohesion: 0.22
 Nodes (9): Add Indexes for Measured Query Patterns, Count Relationships Without Loading Them, Database Performance Best Practices, Db Performance, Eager Load Relationships Before Iterating, Keep Queries Out of Blade Templates, Prevent Lazy Loading in Development, Process Large Data Sets Incrementally (+1 more)
 
-### Community 44 - "Apply Global Scopes Sparingly"
+### Community 45 - "Apply Global Scopes Sparingly"
 Cohesion: 0.22
 Nodes (9): Apply Global Scopes Sparingly, Cast Date and Time Attributes, Define Attribute Casts, Define Precise Relationship Types, Eloquent, Eloquent Best Practices, Keep Application Queries Model-Aware, Use Local Scopes for Reusable Queries (+1 more)
 
-### Community 45 - "Define Foreign-Key Constraints Deliberat"
+### Community 46 - "Define Foreign-Key Constraints Deliberat"
 Cohesion: 0.22
 Nodes (9): Define Foreign-Key Constraints Deliberately, Design Indexes for Real Queries, Migrations, Keep Migrations Focused, Make Rollbacks Honest, Migration Best Practices, Mirror Defaults Only When Unsaved Models Need Them, Stage Changes That Affect Existing Rows (+1 more)
 
@@ -377,21 +383,25 @@ Nodes (7): command, container_name, networks, restart, volumes, working_dir, que
 Cohesion: 0.29
 Nodes (7): command, container_name, networks, restart, volumes, working_dir, scheduler
 
-### Community 71 - "A plaintext env file committed to the re"
+### Community 70 - "A plaintext env file committed to the re"
 Cohesion: 0.33
 Nodes (6): A plaintext env file committed to the repository, Configuration Best Practices, Config, Name Repeated Domain Values, Protect Production Secrets, Use Appenvironment for Environment Checks
 
-### Community 72 - "Consistency First"
+### Community 71 - "Consistency First"
 Cohesion: 0.33
 Nodes (6): Consistency First, Decision Rules, Skill, How to Apply, Laravel Best Practices, Rule Index
 
-### Community 73 - "Naming"
+### Community 72 - "Naming"
 Cohesion: 0.33
 Nodes (6): Naming, File Layout, Grouping, Naming and Structure, Naming Tests, Test Class and Methods
 
-### Community 74 - "Consistency First"
+### Community 73 - "Consistency First"
 Cohesion: 0.33
 Nodes (6): Consistency First, Skill, How to Apply, Rule Index, Testing Best Practices, What to Test
+
+### Community 74 - "healthcheck"
+Cohesion: 0.33
+Nodes (6): healthcheck, interval, retries, start_period, test, timeout
 
 ### Community 75 - "Chicken Mascot Integrated in Letter O"
 Cohesion: 0.60
@@ -421,33 +431,33 @@ Nodes (5): Chicken Head Mascot Replacing Letter O, Fried Chicken Barbeque Taglin
 Cohesion: 0.60
 Nodes (3): getSplitState(), renderCart(), updateChange()
 
-### Community 89 - "transactions/create.blade.php"
+### Community 87 - "transactions/create.blade.php"
 Cohesion: 0.50
 Nodes (3): layouts.app, transactions._menu_selector, transactions._payment_panel
 
-### Community 90 - "transactions/edit.blade.php"
+### Community 88 - "transactions/edit.blade.php"
 Cohesion: 0.50
 Nodes (3): layouts.app, transactions._menu_selector, transactions._payment_panel
 
 ## Knowledge Gaps
-- **489 isolated node(s):** `branches._form`, `layouts.app`, `layouts.app`, `operational-cash._item_fields`, `layouts.app` (+484 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 780 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **69 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **489 isolated node(s):** `layouts.app`, `layouts.guest`, `layouts.app`, `layouts.app`, `layouts.app` (+484 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 783 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **64 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `User` connect `Branch, Rolling & Split Payment Tests` to `ImportDatasetCommand.php`, `.destroy()`, `Branch, Rolling & Split Payment Tests`, `Operational Cash Controller`, `Auth Login & Rolling Branch Switch`, `Operational Cash Controller`, `Auth Login & Rolling Branch Switch`, `SidebarFeaturesTest`, `cache.php`?**
-  _High betweenness centrality (0.025) - this node is a cross-community bridge._
-- **What connects `branches._form`, `layouts.app`, `layouts.app` to the rest of the system?**
+- **Why does `Transaction` connect `.edit()` to `helpers.php`, `Operational Cash Controller`, `Operational Cash Controller`, `POS Transaction & Split Bill Controller`, `Operational Cash Controller`, `Dashboard Analytics & Payment Breakdown`?**
+  _High betweenness centrality (0.040) - this node is a cross-community bridge._
+- **What connects `layouts.app`, `layouts.guest`, `layouts.app` to the rest of the system?**
   _489 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `0001_01_01_000000_create_users_table.php` be split into smaller, more focused modules?**
   _Cohesion score 0.05314685314685315 - nodes in this community are weakly interconnected._
-- **Why does `config` connect `Config` to `Architecture Best Practices`, `Back Off Transient Failures`, `A plaintext env file committed to the re`, `Caching Best Practices`, `Documentation Files`, `Bound Work Inside the Task`?**
-  _High betweenness centrality (0.022) - this node is a cross-community bridge._
+- **Why does `User` connect `Branch` to `cache.php`, `ImportDatasetCommand.php`, `helpers.php`, `Operational Cash Controller`, `Illuminate\Foundation\Testing\RefreshDat`, `Auth Login & Rolling Branch Switch`, `Operational Cash Controller`, `Auth Login & Rolling Branch Switch`?**
+  _High betweenness centrality (0.025) - this node is a cross-community bridge._
 - **Should `Architecture Best Practices` be split into smaller, more focused modules?**
   _Cohesion score 0.04081632653061224 - nodes in this community are weakly interconnected._
-- **Why does `Transaction` connect `.edit()` to `.destroy()`, `Branch, Rolling & Split Payment Tests`, `Operational Cash Controller`, `Dashboard Analytics & Payment Breakdown`, `Operational Cash Controller`, `POS Transaction & Split Bill Controller`, `ReportController.php`?**
-  _High betweenness centrality (0.021) - this node is a cross-community bridge._
-- **Should `Branch, Rolling & Split Payment Tests` be split into smaller, more focused modules?**
-  _Cohesion score 0.0613107822410148 - nodes in this community are weakly interconnected._
+- **Why does `config` connect `Config` to `Architecture Best Practices`, `A plaintext env file committed to the re`, `Back Off Transient Failures`, `Caching Best Practices`, `Documentation Files`, `Bound Work Inside the Task`?**
+  _High betweenness centrality (0.023) - this node is a cross-community bridge._
+- **Should `Branch` be split into smaller, more focused modules?**
+  _Cohesion score 0.06504065040650407 - nodes in this community are weakly interconnected._
