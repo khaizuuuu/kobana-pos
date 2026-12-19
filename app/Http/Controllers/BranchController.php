@@ -37,7 +37,7 @@ class BranchController extends Controller
             $suggestedCode = sprintf('KBN%02d', (int) $matches[1] + 1);
         }
 
-        $users = User::with('branch:id,name')->orderBy('name')->get();
+        $users = $this->assignableCashiers();
 
         return view('branches.create', compact('suggestedCode', 'users'));
     }
@@ -51,9 +51,17 @@ class BranchController extends Controller
 
     public function edit(Branch $branch): View
     {
-        $users = User::with('branch:id,name')->orderBy('name')->get();
+        $users = $this->assignableCashiers();
 
         return view('branches.edit', compact('branch', 'users'));
+    }
+
+    /**
+     * Only cashiers need a default branch; admin and owner have multi-branch access.
+     */
+    private function assignableCashiers()
+    {
+        return User::where('role', 'kasir')->with('branch:id,name')->orderBy('name')->get();
     }
 
     public function update(Request $request, Branch $branch): RedirectResponse

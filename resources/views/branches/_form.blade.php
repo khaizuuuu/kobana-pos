@@ -48,9 +48,9 @@
 @endphp
 <input type="hidden" name="sync_users" value="1">
 <div class="mb-4">
-    <label class="form-label fw-semibold d-flex justify-content-between align-items-center">
-        <span>Pengguna Ditugaskan ke Cabang Ini</span>
-        <small class="text-muted fw-normal">Centang / lepas untuk mengubah</small>
+    <label class="form-label fw-semibold d-flex justify-content-between align-items-center flex-wrap gap-1">
+        <span>Kasir Default di Cabang Ini (Opsional)</span>
+        <small class="text-muted fw-normal">Centang kasir jika cabang ini adalah cabang utamanya</small>
     </label>
     <div class="border rounded p-2 bg-light" style="max-height: 210px; overflow-y: auto;">
         @foreach($users as $u)
@@ -63,12 +63,14 @@
                         <span class="badge badge-role-{{ $u->role }} ms-1" style="font-size: 0.65rem;">{{ ucfirst($u->role) }}</span>
                     </span>
                     @if($u->branch && (!isset($branch) || $u->branch_id !== $branch->id))
-                        <small class="text-muted">(Saat ini: {{ $u->branch->name }})</small>
+                        <small class="text-muted">(Cabang utama saat ini: {{ $u->branch->name }})</small>
                     @endif
                 </label>
             </div>
         @endforeach
     </div>
-    <small class="text-muted">Jumlah transaksi (<code>trx</code>) mengikuti riwayat penjualan asli cabang dan tidak dapat diubah manual.</small>
+    <small class="text-muted d-block mt-1">
+        Admin &amp; Owner otomatis bisa melihat semua cabang. Kasir yang di-rolling tetap bebas memilih cabang tugasnya saat login atau dari menu atas. Jumlah transaksi (<code>trx</code>) mengikuti riwayat penjualan asli cabang.
+    </small>
 </div>
 @endif

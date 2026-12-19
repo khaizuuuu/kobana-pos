@@ -49,17 +49,17 @@
                     @if(isset($branches) && $branches->isNotEmpty())
                     <div class="mb-3">
                         <label for="login_branch_id" class="form-label small fw-semibold text-dark mb-1">
-                            <i class="bi bi-shop text-danger me-1"></i> Cabang Tugas Shift (Rolling Staff)
+                            <i class="bi bi-shop text-danger me-1"></i> Cabang Tempat Bertugas Hari Ini
                         </label>
                         <select name="login_branch_id" id="login_branch_id" class="form-select form-select-sm">
-                            <option value="">-- Sesuai Cabang Default Akun --</option>
+                            <option value="">-- Sesuai Cabang Utama Akun --</option>
                             @foreach($branches as $b)
                                 <option value="{{ $b->id }}" {{ old('login_branch_id') == $b->id ? 'selected' : '' }}>
                                     {{ $b->name }} ({{ $b->code }})
                                 </option>
                             @endforeach
                         </select>
-                        <div class="form-text" style="font-size: 0.72rem;">Khusus kasir rolling: pilih cabang tempat bertugas hari ini.</div>
+                        <div class="form-text" style="font-size: 0.72rem;">Khusus kasir: kosongkan jika bekerja di cabang utama, atau pilih cabang lain bila sedang pindah tugas (rolling).</div>
                     </div>
                     @endif
 
@@ -67,30 +67,8 @@
                         <i class="bi bi-box-arrow-in-right me-1"></i> Masuk ke Sistem
                     </button>
                 </form>
-
-                <div class="mt-4 pt-3 border-top text-center">
-                    <div class="text-muted small mb-2">Akun Demo Default:</div>
-                    <div class="d-flex justify-content-center gap-2 flex-wrap">
-                        <span class="badge bg-light text-dark border small" role="button" onclick="fillDemo('admin@kobana.test', 'admin123')">
-                            Admin (admin@kobana.test)
-                        </span>
-                        <span class="badge bg-light text-dark border small" role="button" onclick="fillDemo('kasir@kobana.test', 'kasir123')">
-                            Kasir (kasir@kobana.test)
-                        </span>
-                        <span class="badge bg-light text-dark border small" role="button" onclick="fillDemo('owner@kobana.test', 'owner123')">
-                            Owner (owner@kobana.test)
-                        </span>
-                    </div>
-                </div>
             </div>
         </div>
     </div>
 </div>
-
-<script>
-function fillDemo(email, pass) {
-    document.getElementById('email').value = email;
-    document.getElementById('password').value = pass;
-}
-</script>
 @endsection
