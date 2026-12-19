@@ -16,7 +16,27 @@ document.addEventListener('DOMContentLoaded', function () {
     const cashInput = document.getElementById('cash_input');
     const changeDisplay = document.getElementById('change-display');
     const cashPanel = document.getElementById('cash-panel');
+    const splitPanel = document.getElementById('split-panel');
     const qrisPanel = document.getElementById('qris-panel');
+    const splitQrisInput = document.getElementById('split_qris_input');
+    const splitTransferInput = document.getElementById('split_transfer_input');
+    const splitCashInput = document.getElementById('split_cash_input');
+    const splitStatusText = document.getElementById('split-status-text');
+    const splitChangeDisplay = document.getElementById('split-change-display');
+    const splitFillCashBtn = document.getElementById('btn-split-fill-cash');
+
+    function getSplitState() {
+        const qris = Math.max(0, parseInt(splitQrisInput?.value) || 0);
+        const transfer = Math.max(0, parseInt(splitTransferInput?.value) || 0);
+        const rawCash = Math.max(0, parseInt(splitCashInput?.value) || 0);
+        const nonCash = qris + transfer;
+        const cashNeeded = Math.max(0, currentTotal - nonCash);
+        const paidTotal = nonCash + rawCash;
+        const change = nonCash <= currentTotal && cashNeeded > 0 ? Math.max(0, rawCash - cashNeeded) : 0;
+        const channels = (cashNeeded > 0 ? 1 : 0) + (qris > 0 ? 1 : 0) + (transfer > 0 ? 1 : 0);
+
+        return { qris, transfer, rawCash, nonCash, cashNeeded, paidTotal, change, channels };
+    }
 
     function updateChange() {
         const payMethod = document.querySelector('input[name="payment_method"]:checked')?.value || 'cash';
@@ -33,6 +53,25 @@ document.addEventListener('DOMContentLoaded', function () {
                 changeDisplay.textContent = 'Rp 0';
                 changeDisplay.className = 'fw-bold text-primary fs-6';
             }
+        } else if (payMethod === 'split' && splitStatusText && splitChangeDisplay) {
+            const st = getSplitState();
+            if (st.nonCash > currentTotal) {
+                splitStatusText.textContent = 'QRIS + Transfer melebihi tagihan!';
+                splitStatusText.className = 'fw-bold text-danger';
+            } else if (currentTotal === 0) {
+                splitStatusText.textContent = 'Rp 0';
+                splitStatusText.className = 'fw-bold text-primary';
+            } else if (st.paidTotal < currentTotal) {
+                splitStatusText.textContent = 'Kurang ' + formatRupiah(currentTotal - st.paidTotal);
+                splitStatusText.className = 'fw-bold text-danger';
+            } else if (st.channels < 2) {
+                splitStatusText.textContent = 'Minimal 2 metode aktif';
+                splitStatusText.className = 'fw-bold text-warning';
+            } else {
+                splitStatusText.textContent = 'Lunas (' + formatRupiah(currentTotal) + ')';
+                splitStatusText.className = 'fw-bold text-success';
+            }
+            splitChangeDisplay.textContent = formatRupiah(st.change);
         }
     }
 
@@ -40,23 +79,50 @@ document.addEventListener('DOMContentLoaded', function () {
         cashInput.addEventListener('input', updateChange);
     }
 
+    document.querySelectorAll('.split-input').forEach(el => {
+        el.addEventListener('input', updateChange);
+    });
+
+    document.querySelectorAll('.split-half-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const target = document.getElementById(this.dataset.target);
+            if (!target) return;
+            target.value = Math.floor(currentTotal / 2);
+            updateChange();
+        });
+    });
+
+    if (splitFillCashBtn && splitCashInput) {
+        splitFillCashBtn.addEventListener('click', function () {
+            const st = getSplitState();
+            splitCashInput.value = st.cashNeeded;
+            updateChange();
+        });
+    }
+
     document.querySelectorAll('input[name="payment_method"]').forEach(radio => {
         radio.addEventListener('change', function () {
             const infoAlert = document.getElementById('noncash-info-alert');
             if (this.value === 'cash') {
                 if (cashPanel) cashPanel.style.display = 'block';
+                if (splitPanel) splitPanel.style.display = 'none';
                 if (qrisPanel) qrisPanel.style.display = 'none';
                 stopCameraStream();
             } else {
                 if (cashPanel) cashPanel.style.display = 'none';
+                if (splitPanel) splitPanel.style.display = this.value === 'split' ? 'block' : 'none';
                 if (qrisPanel) qrisPanel.style.display = 'block';
                 if (infoAlert) {
-                    infoAlert.className = this.value === 'transfer'
-                        ? 'alert alert-info py-2 px-3 small mb-2'
-                        : 'alert alert-primary py-2 px-3 small mb-2';
-                    infoAlert.innerHTML = this.value === 'transfer'
-                        ? '<i class="bi bi-bank me-1"></i><strong>Transfer Bank Kobana</strong><br>Pastikan dana transfer sudah masuk ke rekening sebelum menyimpan transaksi.'
-                        : '<i class="bi bi-qr-code me-1"></i><strong>Scan QRIS Kobana</strong><br>Tunjukkan QR Code fisik/layar ke pelanggan dan pastikan notifikasi pembayaran telah berhasil.';
+                    if (this.value === 'transfer') {
+                        infoAlert.className = 'alert alert-info py-2 px-3 small mb-2';
+                        infoAlert.innerHTML = '<i class="bi bi-bank me-1"></i><strong>Transfer Bank Kobana</strong><br>Pastikan dana transfer sudah masuk ke rekening sebelum menyimpan transaksi.';
+                    } else if (this.value === 'split') {
+                        infoAlert.className = 'alert alert-secondary py-2 px-3 small mb-2';
+                        infoAlert.innerHTML = '<i class="bi bi-receipt me-1"></i><strong>Catatan &amp; Bukti Non-Tunai</strong><br>Catat referensi transfer/QRIS atau unggah bukti pembayaran bila perlu (opsional).';
+                    } else {
+                        infoAlert.className = 'alert alert-primary py-2 px-3 small mb-2';
+                        infoAlert.innerHTML = '<i class="bi bi-qr-code me-1"></i><strong>Scan QRIS Kobana</strong><br>Tunjukkan QR Code fisik/layar ke pelanggan dan pastikan notifikasi pembayaran telah berhasil.';
+                    }
                 }
             }
             updateChange();
@@ -343,13 +409,30 @@ document.addEventListener('DOMContentLoaded', function () {
         const totalSum = totalAmountEl.textContent;
         const totalItems = totalItemsEl.textContent;
         const payMethod = document.querySelector('input[name="payment_method"]:checked')?.value || 'cash';
-        const methodLabel = payMethod === 'qris' ? 'QRIS' : (payMethod === 'transfer' ? 'Transfer Bank' : 'Cash (Tunai)');
+        const methodLabel = payMethod === 'qris'
+            ? 'QRIS'
+            : (payMethod === 'transfer' ? 'Transfer Bank' : (payMethod === 'split' ? 'Split Bill' : 'Cash (Tunai)'));
 
         if (payMethod === 'cash' && cashInput) {
             const paid = parseInt(cashInput.value) || 0;
             if (paid > 0 && paid < currentTotal) {
                 alert('Nominal uang diterima kurang dari total pembayaran (' + totalSum + ')');
                 cashInput.focus();
+                return;
+            }
+        } else if (payMethod === 'split') {
+            const st = getSplitState();
+            if (st.nonCash > currentTotal) {
+                alert('Total pembayaran QRIS + Transfer melebihi total tagihan (' + totalSum + ')');
+                return;
+            }
+            if (st.paidTotal < currentTotal) {
+                alert('Nominal Split Bill kurang ' + formatRupiah(currentTotal - st.paidTotal) + ' dari total tagihan.');
+                if (splitCashInput) splitCashInput.focus();
+                return;
+            }
+            if (st.channels < 2) {
+                alert('Isi minimal 2 metode pembayaran yang berbeda untuk Split Bill.');
                 return;
             }
         }

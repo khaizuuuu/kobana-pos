@@ -84,6 +84,15 @@
                                 <span class="badge bg-info text-dark px-3 py-2 fs-6">
                                     <i class="bi bi-bank me-1"></i> Transfer Bank
                                 </span>
+                            @elseif($transaction->payment_method === 'split')
+                                <span class="badge bg-warning text-dark px-3 py-2 fs-6">
+                                    <i class="bi bi-columns-gap me-1"></i> Split Bill
+                                </span>
+                                <div class="mt-2 d-flex flex-wrap gap-2 small">
+                                    @foreach($transaction->split_breakdown as $ch => $amt)
+                                        <span class="badge bg-light text-dark border">{{ $ch }}: @rupiah($amt)</span>
+                                    @endforeach
+                                </div>
                             @else
                                 <span class="badge bg-success px-3 py-2 fs-6">
                                     <i class="bi bi-cash-stack me-1"></i> Cash (Tunai)
@@ -145,7 +154,7 @@
                                 <td></td>
                                 <td class="text-end text-success fs-5 fw-bold">{{ $transaction->formatted_amount }}</td>
                             </tr>
-                            @if($transaction->payment_method === 'cash' && $transaction->cash_amount > 0)
+                            @if(in_array($transaction->payment_method, ['cash', 'split'], true) && $transaction->cash_amount > 0)
                                 <tr>
                                     <td colspan="5" class="text-end text-muted small">Uang Diterima (Cash):</td>
                                     <td class="text-end fw-semibold">@rupiah($transaction->cash_amount)</td>
@@ -189,8 +198,9 @@
         @endphp
         <div id="receipt-area" class="card receipt-card bg-white mx-auto p-4 mb-4">
             <div class="text-center">
+                <img src="{{ asset('images/neo-kobana-logo.jpg') }}" alt="Neo Kobana" class="img-fluid rounded mb-2" style="max-height: 54px;">
                 <div class="fw-semibold fs-5 lh-sm text-dark">NEO KOBANA</div>
-                <div class="small text-secondary mt-1">FRIED CHICKEN</div>
+                <div class="small text-secondary mt-1">FRIED CHICKEN BARBEQUE</div>
                 <div class="small text-dark mt-1">Struk Pembelian</div>
             </div>
 
@@ -229,6 +239,14 @@
 
             <div class="d-flex flex-column gap-2">
                 <div>Metode pembayaran: {{ $transaction->payment_method === 'cash' ? 'Tunai' : $transaction->payment_method_label }}</div>
+                @if($transaction->payment_method === 'split')
+                    @foreach($transaction->split_breakdown as $ch => $amt)
+                        <div class="d-flex justify-content-between small text-muted">
+                            <span>&bull; {{ $ch }}</span>
+                            <span class="receipt-num">@rupiah($amt)</span>
+                        </div>
+                    @endforeach
+                @endif
                 <div>Terima kasih atas kunjungan Anda.</div>
             </div>
             <div class="text-center mt-3">Selamat menikmati!</div>

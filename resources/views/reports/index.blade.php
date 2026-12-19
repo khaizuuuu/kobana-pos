@@ -36,6 +36,7 @@
                 <option value="cash" {{ $paymentMethod === 'cash' ? 'selected' : '' }}>Cash (Tunai)</option>
                 <option value="qris" {{ $paymentMethod === 'qris' ? 'selected' : '' }}>QRIS</option>
                 <option value="transfer" {{ $paymentMethod === 'transfer' ? 'selected' : '' }}>Transfer Bank</option>
+                <option value="split" {{ $paymentMethod === 'split' ? 'selected' : '' }}>Split Bill</option>
             </select>
         </div>
         <div class="col-12 col-sm-6 col-lg-2">

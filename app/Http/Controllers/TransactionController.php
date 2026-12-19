@@ -29,7 +29,7 @@ class TransactionController extends Controller
         $branches = Branch::where('is_active', true)->orderBy('name')->get();
 
         $user = $request->user();
-        $userBranch = $user?->branch;
+        $userBranch = $user?->effectiveBranch();
 
         return view('transactions.create', compact('menus', 'branches', 'userBranch'));
     }
@@ -39,45 +39,36 @@ class TransactionController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        // Determine branch before validation: cashier is locked to their branch (403 if unassigned)
+        // Determine branch before validation: cashier is locked to their active shift branch (403 if unassigned)
         $user = $request->user();
-        $branchId = $this->resolveBranchFilter($request, $user?->branch_id ?: Branch::first()?->id);
+        $branchId = $this->resolveBranchFilter($request, $user?->effectiveBranchId() ?: Branch::first()?->id);
 
-        // Validate cart payload and payment info
         $validated = $request->validate([
             'cart' => ['required', 'json'],
             'branch_id' => ['nullable', 'exists:branches,id'],
-            'payment_method' => ['required', 'string', 'in:cash,qris,transfer'],
+            'payment_method' => ['required', 'string', 'in:cash,qris,transfer,split'],
             'cash_amount' => ['nullable', 'numeric', 'min:0'],
+            'split_cash_amount' => ['nullable', 'numeric', 'min:0'],
+            'split_qris_amount' => ['nullable', 'numeric', 'min:0'],
+            'split_transfer_amount' => ['nullable', 'numeric', 'min:0'],
             'payment_note' => ['nullable', 'string', 'max:255'],
             'payment_proof_file' => ['nullable', 'image', 'max:5120'],
             'payment_proof_camera' => ['nullable', 'string'],
         ]);
 
-        $cart = json_decode($validated['cart'], true);
-        if (empty($cart) || ! is_array($cart)) {
-            return back()->with('error', 'Keranjang belanja kosong.');
-        }
-
-        // Server-side validation of each line
-        foreach ($cart as $item) {
-            if (! isset($item['menu_id'], $item['qty'])) {
-                return back()->with('error', 'Data item tidak lengkap.');
-            }
-            if ($item['qty'] <= 0) {
-                return back()->with('error', 'Kuantitas harus lebih dari 0.');
-            }
+        $prepared = $this->prepareCartAndPayment($request, $validated['cart'], $validated['payment_method']);
+        if (isset($prepared['error'])) {
+            return back()->withInput()->with('error', $prepared['error']);
         }
 
         $paymentMethod = $validated['payment_method'];
-        $inputCash = (int) $request->input('cash_amount', 0);
         $paymentNote = $request->input('payment_note');
         $paymentProof = $this->handlePaymentProof($request);
 
         $transaction = null;
 
         // Begin atomic DB transaction
-        DB::transaction(function () use ($cart, $request, $branchId, $paymentMethod, $inputCash, $paymentNote, $paymentProof, &$transaction) {
+        DB::transaction(function () use ($prepared, $request, $branchId, $paymentMethod, $paymentNote, $paymentProof, &$transaction) {
             // Generate unique transaction code atomically
             $today = Carbon::now()->format('Y-m-d');
             $seqRow = DB::table('transaction_sequences')
@@ -115,7 +106,7 @@ class TransactionController extends Controller
                 'created_by' => $request->user()->id,
             ]);
 
-            $this->syncItemsAndTotals($transaction, $cart, $paymentMethod, $inputCash);
+            $this->persistItemsAndTotals($transaction, $prepared);
         });
 
         return redirect()->route('transactions.show', $transaction)
@@ -211,30 +202,31 @@ class TransactionController extends Controller
         $validated = $request->validate([
             'cart' => ['required', 'json'],
             'branch_id' => ['nullable', 'exists:branches,id'],
-            'payment_method' => ['required', 'string', 'in:cash,qris,transfer'],
+            'payment_method' => ['required', 'string', 'in:cash,qris,transfer,split'],
             'cash_amount' => ['nullable', 'numeric', 'min:0'],
+            'split_cash_amount' => ['nullable', 'numeric', 'min:0'],
+            'split_qris_amount' => ['nullable', 'numeric', 'min:0'],
+            'split_transfer_amount' => ['nullable', 'numeric', 'min:0'],
             'payment_note' => ['nullable', 'string', 'max:255'],
             'payment_proof_file' => ['nullable', 'image', 'max:5120'],
             'payment_proof_camera' => ['nullable', 'string'],
             'remove_payment_proof' => ['nullable', 'boolean'],
         ]);
 
-        $cart = json_decode($validated['cart'], true);
-        if (empty($cart) || ! is_array($cart)) {
-            return back()->with('error', 'Keranjang belanja kosong.');
+        $prepared = $this->prepareCartAndPayment($request, $validated['cart'], $validated['payment_method']);
+        if (isset($prepared['error'])) {
+            return back()->withInput()->with('error', $prepared['error']);
         }
 
         $paymentMethod = $validated['payment_method'];
-        $inputCash = (int) $request->input('cash_amount', 0);
         $paymentNote = $request->input('payment_note');
         $branchId = $request->input('branch_id') ?: $transaction->branch_id;
         $paymentProof = $this->handlePaymentProof($request, $transaction->payment_proof);
 
-        DB::transaction(function () use ($cart, $transaction, $branchId, $paymentMethod, $inputCash, $paymentNote, $paymentProof) {
-            // Delete existing items
+        DB::transaction(function () use ($prepared, $transaction, $branchId, $paymentMethod, $paymentNote, $paymentProof) {
             $transaction->items()->delete();
 
-            $this->syncItemsAndTotals($transaction, $cart, $paymentMethod, $inputCash, [
+            $this->persistItemsAndTotals($transaction, $prepared, [
                 'branch_id' => $branchId,
                 'payment_method' => $paymentMethod,
                 'payment_note' => $paymentNote,
@@ -285,36 +277,71 @@ class TransactionController extends Controller
     }
 
     /**
-     * Persist cart line items and update transaction totals/cash amounts.
+     * Validate cart items against server menu prices and compute payment breakdown.
      */
-    protected function syncItemsAndTotals(Transaction $transaction, array $cart, string $paymentMethod, int $inputCash, array $extraFields = []): void
+    protected function prepareCartAndPayment(Request $request, string $cartJson, string $paymentMethod): array
     {
+        $cart = json_decode($cartJson, true);
+        if (empty($cart) || ! is_array($cart)) {
+            return ['error' => 'Keranjang belanja kosong.'];
+        }
+
+        $lineItems = [];
         $totalItems = 0;
         $totalAmount = 0;
 
         foreach ($cart as $item) {
-            $menu = Menu::where('id', $item['menu_id'])->where('is_active', true)->firstOrFail();
-            $qty = (int) $item['qty'];
-            $price = $menu->price; // enforce server price
-            $discount = isset($item['discount']) ? (int) $item['discount'] : 0;
-            $subtotal = ($price * $qty) - $discount;
-            if ($discount > $price * $qty) {
-                $discount = $price * $qty; // cap discount
-                $subtotal = 0;
+            if (! isset($item['menu_id'], $item['qty'])) {
+                return ['error' => 'Data item tidak lengkap.'];
             }
-            TransactionItem::create([
-                'transaction_id' => $transaction->id,
+            $qty = (int) $item['qty'];
+            if ($qty <= 0) {
+                return ['error' => 'Kuantitas harus lebih dari 0.'];
+            }
+
+            $menu = Menu::where('id', $item['menu_id'])->where('is_active', true)->firstOrFail();
+            $price = $menu->price;
+            $discount = min(max(0, (int) ($item['discount'] ?? 0)), $price * $qty);
+            $subtotal = ($price * $qty) - $discount;
+
+            $lineItems[] = [
                 'menu_id' => $menu->id,
                 'qty' => $qty,
                 'price' => $price,
                 'discount' => $discount,
                 'subtotal' => $subtotal,
-            ]);
+            ];
             $totalItems += $qty;
             $totalAmount += $subtotal;
         }
 
-        if ($paymentMethod === 'cash') {
+        $splitCash = 0;
+        $splitQris = 0;
+        $splitTransfer = 0;
+
+        if ($paymentMethod === 'split') {
+            $splitQris = max(0, (int) $request->input('split_qris_amount', 0));
+            $splitTransfer = max(0, (int) $request->input('split_transfer_amount', 0));
+            $rawSplitCash = max(0, (int) $request->input('split_cash_amount', 0));
+
+            if ($splitQris + $splitTransfer > $totalAmount) {
+                return ['error' => 'Total pembayaran QRIS + Transfer melebihi total tagihan.'];
+            }
+
+            $splitCash = $totalAmount - $splitQris - $splitTransfer;
+            if ($rawSplitCash < $splitCash) {
+                return ['error' => 'Nominal Split Bill belum mencukupi total tagihan.'];
+            }
+
+            $activeChannels = ($splitCash > 0 ? 1 : 0) + ($splitQris > 0 ? 1 : 0) + ($splitTransfer > 0 ? 1 : 0);
+            if ($activeChannels < 2) {
+                return ['error' => 'Isi minimal 2 metode pembayaran yang berbeda untuk Split Bill.'];
+            }
+
+            $cashAmount = $rawSplitCash;
+            $changeAmount = $splitCash > 0 ? max(0, $rawSplitCash - $splitCash) : 0;
+        } elseif ($paymentMethod === 'cash') {
+            $inputCash = max(0, (int) $request->input('cash_amount', 0));
             $cashAmount = $inputCash > 0 ? $inputCash : $totalAmount;
             $changeAmount = max(0, $cashAmount - $totalAmount);
         } else {
@@ -322,12 +349,30 @@ class TransactionController extends Controller
             $changeAmount = 0;
         }
 
-        $transaction->update(array_merge([
-            'total_items' => $totalItems,
-            'total_amount' => $totalAmount,
-            'cash_amount' => $cashAmount,
-            'change_amount' => $changeAmount,
-        ], $extraFields));
+        return [
+            'items' => $lineItems,
+            'totals' => [
+                'total_items' => $totalItems,
+                'total_amount' => $totalAmount,
+                'cash_amount' => $cashAmount,
+                'change_amount' => $changeAmount,
+                'split_cash_amount' => $splitCash,
+                'split_qris_amount' => $splitQris,
+                'split_transfer_amount' => $splitTransfer,
+            ],
+        ];
+    }
+
+    /**
+     * Persist validated cart line items and update transaction totals/payment amounts.
+     */
+    protected function persistItemsAndTotals(Transaction $transaction, array $prepared, array $extraFields = []): void
+    {
+        foreach ($prepared['items'] as $line) {
+            TransactionItem::create(array_merge($line, ['transaction_id' => $transaction->id]));
+        }
+
+        $transaction->update(array_merge($prepared['totals'], $extraFields));
     }
 
     /**

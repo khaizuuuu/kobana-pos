@@ -61,6 +61,7 @@
                     <option value="cash" {{ request('payment_method') === 'cash' ? 'selected' : '' }}>Cash (Tunai)</option>
                     <option value="qris" {{ request('payment_method') === 'qris' ? 'selected' : '' }}>QRIS</option>
                     <option value="transfer" {{ request('payment_method') === 'transfer' ? 'selected' : '' }}>Transfer Bank</option>
+                    <option value="split" {{ request('payment_method') === 'split' ? 'selected' : '' }}>Split Bill</option>
                 </select>
             </div>
             <div class="col-12 col-sm-6 col-md-4 col-lg-2">
@@ -127,6 +128,15 @@
                                     <span class="badge bg-info bg-opacity-10 text-dark border border-info border-opacity-25 px-2 py-1">
                                         <i class="bi bi-bank me-1"></i> Transfer
                                     </span>
+                                @elseif($trx->payment_method === 'split')
+                                    <span class="badge bg-warning bg-opacity-25 text-dark border border-warning border-opacity-50 px-2 py-1">
+                                        <i class="bi bi-columns-gap me-1"></i> Split Bill
+                                    </span>
+                                    <div class="text-muted mt-1" style="font-size: 0.72rem;">
+                                        @foreach($trx->split_breakdown as $ch => $amt)
+                                            {{ $ch }}: @rupiah($amt)@if(!$loop->last) &bull; @endif
+                                        @endforeach
+                                    </div>
                                 @else
                                     <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1">
                                         <i class="bi bi-cash-stack me-1"></i> Cash

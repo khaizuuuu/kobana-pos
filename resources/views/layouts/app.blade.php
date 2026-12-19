@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Dashboard') — Kobana Fried Chicken</title>
+    <title>@yield('title', 'Dashboard') — Neo Kobana</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/neo-kobana-icon.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/neo-kobana-icon.png') }}">
 
     <!-- Bootstrap 5 & Bootstrap Icons via CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -20,9 +22,9 @@
         <div id="sidebar-wrapper" class="d-none d-lg-block">
             <div class="brand-section">
                 <div class="brand-title">
-                    <i class="bi bi-fire text-warning"></i>
-                    <span>Kobana POS</span>
-                    <span class="brand-badge ms-auto">v1.0</span>
+                    <a href="{{ route('dashboard') }}" class="brand-logo-card" aria-label="Neo Kobana POS">
+                        <img src="{{ asset('images/neo-kobana-logo.jpg') }}" alt="Neo Kobana Fried Chicken Barbeque" class="brand-logo">
+                    </a>
                 </div>
             </div>
             
@@ -33,11 +35,11 @@
 
         <!-- Sidebar Mobile (Offcanvas) -->
         <div class="offcanvas offcanvas-start bg-dark text-white" tabindex="-1" id="offcanvasSidebar">
-            <div class="offcanvas-header brand-section">
-                <h5 class="offcanvas-title brand-title">
-                    <i class="bi bi-fire text-warning"></i> Kobana POS
-                </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+            <div class="offcanvas-header brand-section gap-2">
+                <a href="{{ route('dashboard') }}" class="brand-logo-card" aria-label="Neo Kobana POS">
+                    <img src="{{ asset('images/neo-kobana-logo.jpg') }}" alt="Neo Kobana Fried Chicken Barbeque" class="brand-logo">
+                </a>
+                <button type="button" class="btn-close btn-close-white flex-shrink-0" data-bs-dismiss="offcanvas"></button>
             </div>
             <div class="offcanvas-body sidebar-menu p-2">
                 @include('partials.sidebar-links')
@@ -57,6 +59,32 @@
 
                 <div class="d-flex align-items-center gap-2 gap-sm-3 flex-shrink-0">
                     @auth
+                        @if(auth()->user()->isKasir())
+                            @php
+                                $navBranches = \App\Models\Branch::where('is_active', true)->orderBy('name')->get();
+                                $activeNavBranchId = auth()->user()->effectiveBranchId();
+                            @endphp
+                            @if($navBranches->isNotEmpty())
+                                <form action="{{ route('profile.switch-branch') }}" method="POST" class="d-flex align-items-center" title="Ganti Cabang Shift Rolling">
+                                    @csrf
+                                    <div class="input-group input-group-sm">
+                                        <span class="input-group-text bg-warning-subtle border-warning text-dark px-2">
+                                            <i class="bi bi-shop"></i>
+                                        </span>
+                                        <select name="branch_id" class="form-select form-select-sm border-warning fw-semibold" style="max-width: 155px;" onchange="this.form.submit()" aria-label="Cabang Shift Aktif">
+                                            @if(!$activeNavBranchId)
+                                                <option value="">Pilih Cabang...</option>
+                                            @endif
+                                            @foreach($navBranches as $nb)
+                                                <option value="{{ $nb->id }}" {{ $activeNavBranchId == $nb->id ? 'selected' : '' }}>
+                                                    {{ $nb->name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </form>
+                            @endif
+                        @endif
                         <div class="dropdown">
                             <button class="btn btn-light dropdown-toggle d-flex align-items-center gap-2 border px-2 py-1" type="button" data-bs-toggle="dropdown">
                                 <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center fw-bold flex-shrink-0" style="width: 32px; height: 32px; font-size: 0.85rem;">
@@ -98,7 +126,7 @@
 
             <!-- Footer -->
             <footer class="bg-white border-top py-3 px-4 text-center text-muted" style="font-size: 0.85rem;">
-                &copy; {{ date('Y') }} Kobana Fried Chicken — Sistem Informasi Penjualan POS
+                &copy; {{ date('Y') }} Neo Kobana Fried Chicken Barbeque — Sistem Informasi Penjualan POS
             </footer>
         </div>
     </div>

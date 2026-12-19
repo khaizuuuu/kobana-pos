@@ -6,12 +6,9 @@
 <div class="row justify-content-center">
     <div class="col-md-6 col-lg-5 col-xl-4">
         <div class="card login-card border-0 bg-white">
-            <div class="login-header text-white">
-                <div class="d-inline-flex p-3 rounded-circle bg-white bg-opacity-20 mb-2">
-                    <i class="bi bi-fire fs-2"></i>
-                </div>
-                <h4 class="fw-bold mb-1">Kobana Fried Chicken</h4>
-                <p class="small text-white-50 mb-0">Sistem POS</p>
+            <div class="login-header">
+                <img src="{{ asset('images/neo-kobana-logo.jpg') }}" alt="Neo Kobana Fried Chicken Barbeque" class="img-fluid mx-auto d-block" style="max-height: 145px; width: auto; object-fit: contain;">
+                <p class="small fw-semibold text-dark text-opacity-75 mb-0 mt-2">Sistem POS</p>
             </div>
 
             <div class="card-body p-4">
@@ -40,7 +37,7 @@
                         @enderror
                     </div>
 
-                    <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
                         <div class="form-check">
                             <input class="form-check-input" type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
                             <label class="form-check-label small text-muted" for="remember">
@@ -48,6 +45,23 @@
                             </label>
                         </div>
                     </div>
+
+                    @if(isset($branches) && $branches->isNotEmpty())
+                    <div class="mb-3">
+                        <label for="login_branch_id" class="form-label small fw-semibold text-dark mb-1">
+                            <i class="bi bi-shop text-danger me-1"></i> Cabang Tugas Shift (Rolling Staff)
+                        </label>
+                        <select name="login_branch_id" id="login_branch_id" class="form-select form-select-sm">
+                            <option value="">-- Sesuai Cabang Default Akun --</option>
+                            @foreach($branches as $b)
+                                <option value="{{ $b->id }}" {{ old('login_branch_id') == $b->id ? 'selected' : '' }}>
+                                    {{ $b->name }} ({{ $b->code }})
+                                </option>
+                            @endforeach
+                        </select>
+                        <div class="form-text" style="font-size: 0.72rem;">Khusus kasir rolling: pilih cabang tempat bertugas hari ini.</div>
+                    </div>
+                    @endif
 
                     <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
                         <i class="bi bi-box-arrow-in-right me-1"></i> Masuk ke Sistem

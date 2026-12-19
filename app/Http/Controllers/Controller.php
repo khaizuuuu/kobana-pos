@@ -13,9 +13,10 @@ abstract class Controller
     {
         $user = $request->user();
         if ($user && $user->isKasir()) {
-            abort_if(! $user->branch_id, 403, 'Akun kasir belum ditugaskan ke cabang mana pun.');
+            $branchId = $user->effectiveBranchId();
+            abort_if(! $branchId, 403, 'Akun kasir belum ditugaskan ke cabang mana pun.');
 
-            return (int) $user->branch_id;
+            return $branchId;
         }
 
         return $request->filled('branch_id')
@@ -30,8 +31,9 @@ abstract class Controller
     {
         $user = $request->user();
         if ($user && $user->isKasir()) {
+            $branchId = $user->effectiveBranchId();
             abort_if(
-                ! $user->branch_id || ! $recordBranchId || (int) $recordBranchId !== (int) $user->branch_id,
+                ! $branchId || ! $recordBranchId || (int) $recordBranchId !== $branchId,
                 403,
                 'Anda tidak memiliki hak akses untuk data cabang ini.'
             );

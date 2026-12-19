@@ -23,6 +23,9 @@ class Transaction extends Model
         'payment_method',
         'cash_amount',
         'change_amount',
+        'split_cash_amount',
+        'split_qris_amount',
+        'split_transfer_amount',
         'payment_note',
         'payment_proof',
         'created_by',
@@ -36,6 +39,9 @@ class Transaction extends Model
             'total_amount' => 'integer',
             'cash_amount' => 'integer',
             'change_amount' => 'integer',
+            'split_cash_amount' => 'integer',
+            'split_qris_amount' => 'integer',
+            'split_transfer_amount' => 'integer',
         ];
     }
 
@@ -59,8 +65,21 @@ class Transaction extends Model
         return match ($this->payment_method) {
             'qris' => 'QRIS',
             'transfer' => 'Transfer Bank',
+            'split' => 'Split Bill',
             default => 'Cash (Tunai)',
         };
+    }
+
+    /**
+     * Non-zero payment channels for Split Bill display.
+     */
+    public function getSplitBreakdownAttribute(): array
+    {
+        return array_filter([
+            'Cash' => (int) $this->split_cash_amount,
+            'QRIS' => (int) $this->split_qris_amount,
+            'Transfer Bank' => (int) $this->split_transfer_amount,
+        ], fn (int $amount) => $amount > 0);
     }
 
     public function getPaymentProofUrlAttribute(): ?string

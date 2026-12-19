@@ -124,9 +124,9 @@
             @endif
             <div class="col-12 col-sm-6 {{ $isSplit ? 'col-lg-3' : 'col-lg-2' }}">
                 <label class="form-label small fw-semibold mb-1">Cabang</label>
-                @if(auth()->user()->isKasir() && auth()->user()->branch_id)
+                @if(auth()->user()->isKasir() && auth()->user()->effectiveBranchId())
                     <div class="form-control form-control-sm bg-light text-muted text-truncate">
-                        <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ auth()->user()->branch?->name }}
+                        <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ auth()->user()->effectiveBranch()?->name }}
                     </div>
                 @else
                     <select name="branch_id" class="form-select form-select-sm">

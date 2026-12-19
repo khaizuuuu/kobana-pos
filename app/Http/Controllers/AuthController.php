@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Branch;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
@@ -22,7 +25,11 @@ class AuthController extends Controller
             return redirect()->route('dashboard');
         }
 
-        return view('auth.login');
+        $branches = Schema::hasTable('branches')
+            ? Branch::where('is_active', true)->orderBy('name')->get()
+            : collect();
+
+        return view('auth.login', compact('branches'));
     }
 
     /**
@@ -44,7 +51,7 @@ class AuthController extends Controller
 
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             $seconds = RateLimiter::availableIn($throttleKey);
-            return back()->withInput($request->only('email'))->with(
+            return back()->withInput($request->only('email', 'login_branch_id'))->with(
                 'error',
                 "Terlalu banyak percobaan login. Silakan coba lagi dalam {$seconds} detik."
             );
@@ -57,10 +64,21 @@ class AuthController extends Controller
         if (Auth::attempt($credentials, $remember)) {
             RateLimiter::clear($throttleKey);
             $request->session()->regenerate();
+            $request->session()->forget('active_branch_id');
+
+            $user = Auth::user();
+            if ($user && $user->isKasir() && $request->filled('login_branch_id')) {
+                $selectedBranch = Branch::where('id', (int) $request->input('login_branch_id'))
+                    ->where('is_active', true)
+                    ->first();
+                if ($selectedBranch) {
+                    $request->session()->put('active_branch_id', $selectedBranch->id);
+                }
+            }
 
             return redirect()->intended(route('dashboard'))->with(
                 'success',
-                'Selamat datang kembali, ' . Auth::user()->name . '!'
+                'Selamat datang kembali, ' . $user->name . '!'
             );
         }
 
@@ -72,13 +90,13 @@ class AuthController extends Controller
             ->first();
 
         if ($inactiveUser && Hash::check($request->input('password'), $inactiveUser->password)) {
-            return back()->withInput($request->only('email'))->with(
+            return back()->withInput($request->only('email', 'login_branch_id'))->with(
                 'error',
                 'Akun Anda sedang dinonaktifkan oleh Administrator.'
             );
         }
 
-        return back()->withInput($request->only('email'))->with(
+        return back()->withInput($request->only('email', 'login_branch_id'))->with(
             'error',
             'Email atau password yang Anda masukkan salah.'
         );
@@ -126,5 +144,23 @@ class AuthController extends Controller
         ]);
 
         return redirect()->route('profile.password')->with('success', 'Password Anda berhasil diperbarui!');
+    }
+
+    /**
+     * Switch active shift branch for rolling cashier staff.
+     */
+    public function switchBranch(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'branch_id' => ['required', 'integer', Rule::exists('branches', 'id')->where('is_active', true)],
+        ], [
+            'branch_id.required' => 'Silakan pilih cabang tugas.',
+            'branch_id.exists' => 'Cabang tidak ditemukan atau sedang nonaktif.',
+        ]);
+
+        $branch = Branch::findOrFail($validated['branch_id']);
+        $request->session()->put('active_branch_id', $branch->id);
+
+        return back()->with('success', "Cabang shift aktif dialihkan ke {$branch->name}.");
     }
 }

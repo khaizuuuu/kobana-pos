@@ -20,9 +20,9 @@
         </div>
         <div class="col-12 col-sm-6 col-lg-4">
             <label class="form-label fw-semibold small mb-1">Filter Cabang</label>
-            @if(auth()->user()->isKasir() && auth()->user()->branch_id)
+            @if(auth()->user()->isKasir() && auth()->user()->effectiveBranchId())
                 <div class="form-control form-control-sm bg-light text-muted d-flex align-items-center text-truncate">
-                    <i class="bi bi-geo-alt-fill text-danger me-1 flex-shrink-0"></i> <span class="text-truncate">{{ auth()->user()->branch?->name }} (Cabang Anda)</span>
+                    <i class="bi bi-geo-alt-fill text-danger me-1 flex-shrink-0"></i> <span class="text-truncate">{{ auth()->user()->effectiveBranch()?->name }} (Cabang Shift)</span>
                 </div>
             @else
                 <select name="branch_id" class="form-select form-select-sm">
@@ -205,7 +205,12 @@
         <h6 class="fw-bold text-dark d-flex align-items-center gap-2 mb-1">
             <i class="bi bi-credit-card-2-front-fill text-danger"></i> Rincian Metode Pembayaran
         </h6>
-        <p class="text-muted small mb-0">Total penerimaan omzet dan frekuensi transaksi berdasarkan metode pembayaran pada periode yang dipilih.</p>
+        <p class="text-muted small mb-0">
+            Total penerimaan omzet dan frekuensi transaksi berdasarkan metode pembayaran pada periode yang dipilih.
+            @if(($stats['count_split'] ?? 0) > 0)
+                <span class="badge bg-warning bg-opacity-25 text-dark ms-1">Termasuk {{ number_format($stats['count_split'], 0, ',', '.') }} transaksi Split Bill</span>
+            @endif
+        </p>
     </div>
     <div class="col-12 col-md-4">
         <div class="card shadow-sm h-100 p-3 border-top border-success border-4">

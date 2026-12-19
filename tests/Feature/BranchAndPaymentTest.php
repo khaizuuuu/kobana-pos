@@ -436,4 +436,117 @@ class BranchAndPaymentTest extends TestCase
         $this->actingAs($this->kasirCabang1)->get(route('branches.index'))->assertForbidden();
         $this->actingAs($this->kasirCabang1)->post(route('branches.store'), [])->assertForbidden();
     }
+
+    public function test_rolling_kasir_can_select_branch_at_login_and_switch_in_session(): void
+    {
+        $branch3 = Branch::create([
+            'code' => 'KBN03',
+            'name' => 'Kobana Dinoyo',
+            'is_active' => true,
+        ]);
+
+        // Kasir default cabang 1, namun hari ini di-rolling ke cabang 2 saat login
+        $this->post(route('login.post'), [
+            'email' => $this->kasirCabang1->email,
+            'password' => 'password',
+            'login_branch_id' => $this->branch2->id,
+        ])->assertRedirect(route('dashboard'));
+
+        $this->assertSame($this->branch2->id, session('active_branch_id'));
+
+        $this->post(route('transactions.store'), [
+            'cart' => json_encode([
+                ['menu_id' => $this->menu->id, 'qty' => 1],
+            ]),
+            'payment_method' => 'cash',
+            'cash_amount' => 20000,
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('transactions', [
+            'created_by' => $this->kasirCabang1->id,
+            'branch_id' => $this->branch2->id,
+            'total_amount' => 18000,
+        ]);
+
+        // Pindah shift ke cabang 3 di tengah sesi tanpa relogin
+        $this->post(route('profile.switch-branch'), [
+            'branch_id' => $branch3->id,
+        ])->assertRedirect();
+
+        $this->assertSame($branch3->id, session('active_branch_id'));
+
+        $this->post(route('transactions.store'), [
+            'cart' => json_encode([
+                ['menu_id' => $this->menu->id, 'qty' => 2],
+            ]),
+            'payment_method' => 'transfer',
+            'payment_note' => 'TRF-ROLLING-03',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('transactions', [
+            'created_by' => $this->kasirCabang1->id,
+            'branch_id' => $branch3->id,
+            'total_amount' => 36000,
+            'payment_method' => 'transfer',
+        ]);
+    }
+
+    public function test_split_bill_payment_validates_stores_allocations_and_aggregates_dashboard(): void
+    {
+        // Tolak jika non-tunai melebihi total tagihan (1 menu = 18000)
+        $this->actingAs($this->kasirCabang1)->post(route('transactions.store'), [
+            'cart' => json_encode([
+                ['menu_id' => $this->menu->id, 'qty' => 1],
+            ]),
+            'payment_method' => 'split',
+            'split_qris_amount' => 15000,
+            'split_transfer_amount' => 10000,
+            'split_cash_amount' => 0,
+        ])->assertSessionHas('error');
+
+        // Tolak jika hanya 1 channel diisi
+        $this->actingAs($this->kasirCabang1)->post(route('transactions.store'), [
+            'cart' => json_encode([
+                ['menu_id' => $this->menu->id, 'qty' => 1],
+            ]),
+            'payment_method' => 'split',
+            'split_qris_amount' => 18000,
+            'split_transfer_amount' => 0,
+            'split_cash_amount' => 0,
+        ])->assertSessionHas('error');
+
+        // Sukses Split Bill: 2 menu = 36000 -> Transfer 18000 + Cash bayar 20000 (kembalian 2000, net cash 18000)
+        $this->actingAs($this->kasirCabang1)->post(route('transactions.store'), [
+            'cart' => json_encode([
+                ['menu_id' => $this->menu->id, 'qty' => 2],
+            ]),
+            'payment_method' => 'split',
+            'split_qris_amount' => 0,
+            'split_transfer_amount' => 18000,
+            'split_cash_amount' => 20000,
+            'payment_note' => 'BCA 18rb + Tunai 20rb',
+        ])->assertRedirect();
+
+        $trx = Transaction::latest('id')->firstOrFail();
+        $this->assertSame('split', $trx->payment_method);
+        $this->assertSame(36000, $trx->total_amount);
+        $this->assertSame(18000, $trx->split_transfer_amount);
+        $this->assertSame(0, $trx->split_qris_amount);
+        $this->assertSame(18000, $trx->split_cash_amount);
+        $this->assertSame(20000, $trx->cash_amount);
+        $this->assertSame(2000, $trx->change_amount);
+
+        $this->actingAs($this->kasirCabang1)->get(route('transactions.show', $trx))
+            ->assertOk()
+            ->assertSee('Split Bill')
+            ->assertSee('BCA 18rb + Tunai 20rb');
+
+        $dashboard = $this->actingAs($this->admin)->get(route('dashboard', ['period' => 'all']));
+        $dashboard->assertOk();
+        $stats = $dashboard->viewData('stats');
+        $this->assertSame(18000, $stats['omzet_transfer']);
+        $this->assertSame(18000, $stats['omzet_cash']);
+        $this->assertSame(0, $stats['omzet_qris']);
+        $this->assertSame(1, $stats['count_split']);
+    }
 }

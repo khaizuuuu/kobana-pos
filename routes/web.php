@@ -30,6 +30,9 @@ Route::middleware(['auth', 'role'])->group(function () {
     // Profile & Change Password
     Route::get('/profile/password', [AuthController::class, 'showChangePassword'])->name('profile.password');
     Route::put('/profile/password', [AuthController::class, 'updatePassword'])->name('profile.password.update');
+    Route::post('/profile/switch-branch', [AuthController::class, 'switchBranch'])
+        ->middleware('role:kasir')
+        ->name('profile.switch-branch');
 
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');

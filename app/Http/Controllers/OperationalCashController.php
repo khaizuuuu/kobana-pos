@@ -91,7 +91,7 @@ class OperationalCashController extends Controller
         }
 
         $user = $request->user();
-        $userBranch = $user && $user->branch_id ? $user->branch : null;
+        $userBranch = $user?->effectiveBranch();
         $branches = Branch::where('is_active', true)->orderBy('name')->get();
 
         return view('operational-cash.create', compact('branches', 'userBranch', 'fixedType'));
@@ -103,7 +103,7 @@ class OperationalCashController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $user = $request->user();
-        $branchId = $this->resolveBranchFilter($request, $user?->branch_id);
+        $branchId = $this->resolveBranchFilter($request, $user?->effectiveBranchId());
         $validated = $this->validateCashRequest($request);
 
         OperationalCash::create([

@@ -72,6 +72,36 @@ class User extends Authenticatable
         return $this->belongsTo(Branch::class);
     }
 
+    /**
+     * Effective branch ID for the current session (supports rolling cashiers).
+     */
+    public function effectiveBranchId(): ?int
+    {
+        if ($this->isKasir()) {
+            $sessionBranchId = session('active_branch_id');
+            if ($sessionBranchId) {
+                return (int) $sessionBranchId;
+            }
+        }
+
+        return $this->branch_id ? (int) $this->branch_id : null;
+    }
+
+    /**
+     * Effective branch model for the current session.
+     */
+    public function effectiveBranch(): ?Branch
+    {
+        $branchId = $this->effectiveBranchId();
+        if (! $branchId) {
+            return null;
+        }
+
+        return $branchId === (int) $this->branch_id
+            ? $this->branch
+            : Branch::find($branchId);
+    }
+
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class, 'created_by');

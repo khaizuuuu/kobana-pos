@@ -37,7 +37,7 @@ class DashboardController extends Controller
         // ── Kartu Ringkasan ───────────────────────────────────────────────
         $baseQuery = Transaction::whereBetween('transaction_date', [
             $dateFrom->toDateString(),
-            $dateTo->toDateString(),
+            $dateTo->toDateString().' 23:59:59',
         ]);
 
         if ($branchId) {
@@ -60,12 +60,18 @@ class DashboardController extends Controller
         $omzetToday = $omzetTodayQ->sum('total_amount');
         $trxToday = $trxTodayQ->count();
 
-        // Payment Methods Breakdown (Cash vs QRIS)
+        // Payment Methods Breakdown (single + Split Bill proportional totals)
         $paymentBreakdown = (clone $baseQuery)
-            ->select('payment_method', DB::raw('SUM(total_amount) as omzet'), DB::raw('COUNT(*) as total'))
-            ->groupBy('payment_method')
-            ->get()
-            ->keyBy('payment_method');
+            ->select(
+                DB::raw("SUM(CASE WHEN payment_method = 'cash' THEN total_amount WHEN payment_method = 'split' THEN split_cash_amount ELSE 0 END) as omzet_cash"),
+                DB::raw("SUM(CASE WHEN payment_method = 'qris' THEN total_amount WHEN payment_method = 'split' THEN split_qris_amount ELSE 0 END) as omzet_qris"),
+                DB::raw("SUM(CASE WHEN payment_method = 'transfer' THEN total_amount WHEN payment_method = 'split' THEN split_transfer_amount ELSE 0 END) as omzet_transfer"),
+                DB::raw("SUM(CASE WHEN payment_method = 'cash' OR (payment_method = 'split' AND split_cash_amount > 0) THEN 1 ELSE 0 END) as count_cash"),
+                DB::raw("SUM(CASE WHEN payment_method = 'qris' OR (payment_method = 'split' AND split_qris_amount > 0) THEN 1 ELSE 0 END) as count_qris"),
+                DB::raw("SUM(CASE WHEN payment_method = 'transfer' OR (payment_method = 'split' AND split_transfer_amount > 0) THEN 1 ELSE 0 END) as count_transfer"),
+                DB::raw("SUM(CASE WHEN payment_method = 'split' THEN 1 ELSE 0 END) as count_split")
+            )
+            ->first();
 
         $cashExpensePeriod = OperationalCash::where('date', '>=', $dateFrom->toDateString())
             ->where('date', '<=', $dateTo->toDateString().' 23:59:59')
@@ -88,12 +94,13 @@ class DashboardController extends Controller
             'trx_today' => $trxToday,
             'total_menu' => Menu::count(),
             'total_category' => Category::count(),
-            'omzet_cash' => (int) ($paymentBreakdown['cash']->omzet ?? 0),
-            'omzet_qris' => (int) ($paymentBreakdown['qris']->omzet ?? 0),
-            'omzet_transfer' => (int) ($paymentBreakdown['transfer']->omzet ?? 0),
-            'count_cash' => (int) ($paymentBreakdown['cash']->total ?? 0),
-            'count_qris' => (int) ($paymentBreakdown['qris']->total ?? 0),
-            'count_transfer' => (int) ($paymentBreakdown['transfer']->total ?? 0),
+            'omzet_cash' => (int) ($paymentBreakdown->omzet_cash ?? 0),
+            'omzet_qris' => (int) ($paymentBreakdown->omzet_qris ?? 0),
+            'omzet_transfer' => (int) ($paymentBreakdown->omzet_transfer ?? 0),
+            'count_cash' => (int) ($paymentBreakdown->count_cash ?? 0),
+            'count_qris' => (int) ($paymentBreakdown->count_qris ?? 0),
+            'count_transfer' => (int) ($paymentBreakdown->count_transfer ?? 0),
+            'count_split' => (int) ($paymentBreakdown->count_split ?? 0),
             'total_expense' => (int) $cashExpensePeriod,
             'total_savings' => (int) $cashSavingsPeriod,
         ];

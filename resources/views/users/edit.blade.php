@@ -66,7 +66,7 @@
                                 </option>
                             @endforeach
                         </select>
-                        <div class="form-text">Khusus kasir, pilih cabang penugasan agar transaksi otomatis tercatat ke cabang ini.</div>
+                        <div class="form-text">Cabang default/utama staff (kasir yang di-rolling tetap bisa memilih cabang tugas saat login atau lewat menu atas).</div>
                         @error('branch_id')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
